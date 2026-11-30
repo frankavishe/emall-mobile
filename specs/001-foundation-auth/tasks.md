@@ -298,7 +298,7 @@
 
 ### Tests for User Story 5
 
-- [ ] T063 [P] [US5] Write `test/features/auth/verify_email_screen_test.dart`:
+- [X] T063 [P] [US5] Write `test/features/auth/verify_email_screen_test.dart`:
   - the code accepts "exactly 6 digits" only
   - a 400 shows "This code is invalid or has expired."
   - "Email already verified." is shown as success
@@ -307,8 +307,8 @@
 
 ### Implementation for User Story 5
 
-- [ ] T064 [US5] Implement `requestVerification()` (endpoint 10) and `confirmVerification(email, code)` (endpoint 11) in `lib/features/auth/data/auth_repository.dart`. On success, refetch `me` and update the authenticated user in `auth_controller.dart`.
-- [ ] T065 [US5] Create `lib/features/auth/presentation/verify_email_screen.dart`: a 6-digit numeric field with paste support, Verify, and Resend with a 60 s countdown. On success it shows "Email verified" and returns, and the banner disappears.
+- [X] T064 [US5] Implement `requestVerification()` (endpoint 10) and `confirmVerification(email, code)` (endpoint 11) in `lib/features/auth/data/auth_repository.dart`. On success, refetch `me` and update the authenticated user in `auth_controller.dart`.
+- [X] T065 [US5] Create `lib/features/auth/presentation/verify_email_screen.dart`: a 6-digit numeric field with paste support, Verify, and Resend with a 60 s countdown. On success it shows "Email verified" and returns, and the banner disappears.
 
 **Checkpoint**: T063 green; V14 passes.
 
@@ -322,15 +322,15 @@
 
 ### Tests for User Story 6
 
-- [ ] T066 [P] [US6] Write `test/features/auth/password_reset_test.dart`:
+- [X] T066 [P] [US6] Write `test/features/auth/password_reset_test.dart`:
   - the request always shows "If that email is registered, a reset code has been sent."
   - the confirm step maps a 400 detail and a `new_password` field error
   - on success, it routes to `/sign-in?reason=passwordReset&email=...`
 
 ### Implementation for User Story 6
 
-- [ ] T067 [US6] Implement `requestPasswordReset(email)` (endpoint 12) and `confirmPasswordReset(email, code, newPassword)` (endpoint 13) in `lib/features/auth/data/auth_repository.dart`.
-- [ ] T068 [P] [US6] Create `lib/features/auth/presentation/forgot_password_screen.dart` (email, then a confirmation message, then a button to `/reset-password?email=`) and `lib/features/auth/presentation/reset_password_screen.dart` (code of "exactly 6 digits", new password, confirm password).
+- [X] T067 [US6] Implement `requestPasswordReset(email)` (endpoint 12) and `confirmPasswordReset(email, code, newPassword)` (endpoint 13) in `lib/features/auth/data/auth_repository.dart`.
+- [X] T068 [P] [US6] Create `lib/features/auth/presentation/forgot_password_screen.dart` (email, then a confirmation message, then a button to `/reset-password?email=`) and `lib/features/auth/presentation/reset_password_screen.dart` (code of "exactly 6 digits", new password, confirm password).
 
 **Checkpoint**: T066 green; V15 passes.
 

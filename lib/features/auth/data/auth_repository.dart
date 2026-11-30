@@ -90,27 +90,34 @@ class AuthRepository {
   /// Endpoint 6.
   Future<UserProfile> me() => guard(_api.me);
 
-  /// US5 (T064): endpoint 10.
-  Future<void> requestVerification() => throw UnimplementedError('T064');
+  /// US5 (T064): endpoint 10. Sends a new code; earlier codes stop working.
+  Future<void> requestVerification() => guard(_api.requestVerification);
 
-  /// US5 (T064): endpoint 11.
+  /// US5 (T064): endpoint 11. "Email verified." and "Email already
+  /// verified." are both 200 and both count as success (FR-025).
   Future<void> confirmVerification({
     required String email,
     required String code,
   }) =>
-      throw UnimplementedError('T064');
+      guard(() => _api.confirmVerification(email: email, code: code));
 
-  /// US6 (T067): endpoint 12.
+  /// US6 (T067): endpoint 12. The server answers the same way whether or
+  /// not the email is registered (FR-026).
   Future<void> requestPasswordReset(String email) =>
-      throw UnimplementedError('T067');
+      guard(() => _api.requestPasswordReset(email.trim()));
 
-  /// US6 (T067): endpoint 13.
+  /// US6 (T067): endpoint 13. On success the server ends every session for
+  /// the account, including on other devices.
   Future<void> confirmPasswordReset({
     required String email,
     required String code,
     required String newPassword,
   }) =>
-      throw UnimplementedError('T067');
+      guard(() => _api.confirmPasswordReset(
+            email: email.trim(),
+            code: code.trim(),
+            newPassword: newPassword,
+          ));
 
   // ---- shared plumbing ----
 

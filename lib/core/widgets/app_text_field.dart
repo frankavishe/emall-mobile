@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// A labelled text field that shows a server field error (from
 /// `ApiException.fieldErrors`) as its error text. Password fields get a
@@ -18,6 +19,7 @@ class AppTextField extends StatefulWidget {
     this.maxLength,
     this.onSubmitted,
     this.onChanged,
+    this.inputFormatters,
   });
 
   final TextEditingController controller;
@@ -34,6 +36,7 @@ class AppTextField extends StatefulWidget {
   final int? maxLength;
   final ValueChanged<String>? onSubmitted;
   final ValueChanged<String>? onChanged;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -57,6 +60,7 @@ class _AppTextFieldState extends State<AppTextField> {
       validator: widget.validator,
       onFieldSubmitted: widget.onSubmitted,
       onChanged: widget.onChanged,
+      inputFormatters: widget.inputFormatters,
       decoration: InputDecoration(
         labelText: widget.label,
         errorText: widget.errorText,

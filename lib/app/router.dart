@@ -8,11 +8,14 @@ import '../features/auth/domain/user_profile.dart';
 import '../features/auth/presentation/app_mode_provider.dart';
 import '../features/auth/presentation/admin_blocked_screen.dart';
 import '../features/auth/presentation/auth_controller.dart';
+import '../features/auth/presentation/forgot_password_screen.dart';
 import '../features/auth/presentation/register_choice_screen.dart';
 import '../features/auth/presentation/register_customer_screen.dart';
 import '../features/auth/presentation/register_vendor_screen.dart';
+import '../features/auth/presentation/reset_password_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/auth/presentation/splash_screen.dart';
+import '../features/auth/presentation/verify_email_screen.dart';
 import '../features/vendor_status/presentation/vendor_home_screen.dart';
 import 'shells/account_tab_temp.dart';
 import 'shells/customer_shell.dart';
@@ -162,6 +165,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const RegisterVendorScreen(),
       ),
       GoRoute(
+        path: Routes.forgotPassword,
+        builder: (context, state) =>
+            ForgotPasswordScreen(email: state.uri.queryParameters['email']),
+      ),
+      GoRoute(
+        path: Routes.resetPassword,
+        builder: (context, state) =>
+            ResetPasswordScreen(email: state.uri.queryParameters['email']),
+      ),
+      GoRoute(
+        path: Routes.verifyEmail,
+        builder: (context, state) => const VerifyEmailScreen(),
+      ),
+      GoRoute(
         path: Routes.adminBlocked,
         builder: (context, state) => const AdminBlockedScreen(),
       ),
@@ -218,11 +235,8 @@ StatefulShellBranch _tab(String path, Widget screen) => StatefulShellBranch(
       routes: [GoRoute(path: path, builder: (context, state) => screen)],
     );
 
-/// Routes whose screens arrive in later stories (US5 to US7).
+/// Routes whose screens arrive in a later story (US7).
 const _placeholderRoutes = [
-  (Routes.forgotPassword, 'Forgot password'),
-  (Routes.resetPassword, 'Reset password'),
-  (Routes.verifyEmail, 'Verify email'),
   (Routes.accountEdit, 'Edit profile'),
 ];
 

@@ -15,6 +15,7 @@ part 'auth_controller.g.dart';
 @Riverpod(keepAlive: true)
 class AuthController extends _$AuthController {
   static const invalidCredentialsMessage = 'Invalid email or password.';
+  static const invalidCodeMessage = 'This code is invalid or has expired.';
 
   AuthRepository get _repo => ref.read(authRepositoryProvider);
 
@@ -103,6 +104,42 @@ class AuthController extends _$AuthController {
     ));
     state = AsyncData(await _signedIn(res.user));
     return res.wasUpgrade;
+  }
+
+  /// Asks the server to email a new verification code (US5, FR-024).
+  Future<void> requestVerification() => _repo.requestVerification();
+
+  /// Confirms the signed-in user's email with [code] (US5, FR-025). A 400
+  /// becomes the one generic "invalid or expired" message. On success the
+  /// user is refetched so the verify banner disappears; if that refetch
+  /// fails, the user is marked verified locally instead.
+  Future<void> confirmVerification(String code) async {
+    final current = state.value;
+    if (current is! AuthAuthenticated) return;
+    try {
+      await _repo.confirmVerification(
+        email: current.user.email,
+        code: code.trim(),
+      );
+    } on ApiException catch (e) {
+      if (e.kind == ApiErrorKind.validation) {
+        throw ApiException(
+          kind: e.kind,
+          statusCode: e.statusCode,
+          message: invalidCodeMessage,
+        );
+      }
+      rethrow;
+    }
+    try {
+      await refreshUser();
+    } on ApiException {
+      final latest = state.value;
+      final user = latest is AuthAuthenticated ? latest.user : current.user;
+      state = AsyncData(
+        AuthState.authenticated(user.copyWith(isEmailVerified: true)),
+      );
+    }
   }
 
   /// Refetches `auth/me` so the router re-evaluates roles. A 401 ends the
