@@ -30,6 +30,18 @@ Riverpod (codegen), go_router, dio, freezed/json_serializable, flutter_secure_st
 | 007 | rider |
 | 008 | notifications, polish and release |
 
+## Current feature
+`specs/001-foundation-auth`. Read these before working on it:
+- `plan.md`
+- `research.md`
+- `data-model.md`
+- `contracts/`
+- `quickstart.md`
+
+Phase 001 depends on backend spec `emall/specs/009-mobile-token-auth` (see `contracts/mobile-token-mode.md`).
+
+Vendors are stored as role CUSTOMER with `roles` set to `[CUSTOMER, VENDOR]`. Route on `roles`, not on `role`.
+
 ## Commands
 - `flutter pub get`
 - `dart run build_runner build -d`

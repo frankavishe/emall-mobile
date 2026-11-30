@@ -173,6 +173,15 @@ They can change their display name and set a profile photo (taken with the camer
 - **App backgrounded mid-form:** text the user has typed is kept when they return within the same app session. Passwords are never kept after the app is closed.
 - **Unexpected server error:** the user sees a generic "Something went wrong" message with Retry. No technical details or sensitive values are shown.
 - **Device dark mode:** all screens follow the device's light or dark setting.
+- **Blocked account:** when an administrator has blocked the account, sign-in shows the server's "This account has been blocked. Contact support." message instead of the generic one.
+
+## Clarifications
+
+### Session 2026-11-30 (planning)
+
+- Q: How are vendors represented by the server? → A: A vendor is a customer account that can also sell (roles = Customer + Vendor). Vendors land in Seller mode and can switch to Shop mode (FR-010).
+- Q: What does vendor registration need beyond a shop name? → A: A business type (Goods or Services). An existing customer can upgrade by registering with the same email and password (FR-019).
+- Q: Which profile fields are editable? → A: Name, an optional phone number, and the avatar (FR-033/034).
 
 ## Requirements *(mandatory)*
 
@@ -192,7 +201,7 @@ They can change their display name and set a profile photo (taken with the camer
 
 - **FR-008**: Users MUST be able to sign in with email and password.
 - **FR-009**: A failed sign-in MUST show one generic message that does not reveal whether the email or the password was wrong.
-- **FR-010**: After sign-in, the app MUST route the user to the area for their server-reported role: Customer home tabs, Vendor home or Rider home.
+- **FR-010**: After sign-in, the app MUST route the user by their server-reported roles: Customer home tabs, Vendor (Seller) home or Rider home. Every vendor account is also a shopper, so vendors MUST be able to switch between Seller mode and Shop mode from Account.
 - **FR-011**: Administrator accounts MUST NOT be signed in to the app. They MUST see a message directing them to the website, and no session data may be kept.
 - **FR-012**: The app MUST renew short-lived access silently. Concurrent requests that find access expired MUST cause exactly one renewal.
 - **FR-013**: The app MUST keep the user signed in across restarts for as long as the server allows renewal (up to 7 days of inactivity).
@@ -204,14 +213,14 @@ They can change their display name and set a profile photo (taken with the camer
 **Registration**
 
 - **FR-018**: New users MUST be able to register as a Customer with name, email and password.
-- **FR-019**: New users MUST be able to register as a Vendor with name, email, password and a first shop name.
+- **FR-019**: New users MUST be able to register as a Vendor with name, email, password, a first shop name and a business type (Goods or Services). An existing customer who registers as a vendor with the same email and correct password MUST have the shop added to their existing account, and MUST be told so.
 - **FR-020**: The app MUST NOT offer Rider or Administrator registration.
 - **FR-021**: After registering, the user MUST be signed in immediately and routed to their role's area.
 - **FR-022**: Duplicate email, duplicate shop name and weak password errors MUST be shown on the matching field.
 
 **Email verification**
 
-- **FR-023**: Unverified users MUST see a persistent but dismissible-per-session reminder with a shortcut to verification.
+- **FR-023**: Unverified users MUST see a verification reminder with a shortcut to verification. The reminder appears on every launch until the email is verified, and the user may hide it for the current app session.
 - **FR-024**: Users MUST be able to enter a 6-digit code to verify their email, and to request a new code at most once every 60 seconds.
 - **FR-025**: An invalid, expired or used code MUST produce one generic message. "Already verified" MUST be shown as success.
 
@@ -230,7 +239,7 @@ They can change their display name and set a profile photo (taken with the camer
 **Profile**
 
 - **FR-032**: Users MUST be able to view their name, email, role, verification status, profile photo and (for Vendors) shops.
-- **FR-033**: Users MUST be able to change their display name. An empty name MUST be rejected.
+- **FR-033**: Users MUST be able to change their display name and optional phone number. An empty name MUST be rejected.
 - **FR-034**: Users MUST be able to set a profile photo from the camera or gallery, and remove it.
 - **FR-035**: When camera or photo permission is denied, the app MUST explain why it is needed and offer a way to the device settings.
 
@@ -242,6 +251,7 @@ They can change their display name and set a profile photo (taken with the camer
 
 - **User account**: the person signed in. Name, email, role (Customer, Vendor, Rider or Administrator), email verification status and optional profile photo.
 - **Session**: the user's signed-in state on this device. Short-lived access plus a longer-lived renewal credential that changes on every renewal. It ends on sign-out, on a password reset, or when the server refuses renewal.
+- **Vendor home / Seller mode**: the same thing. "Vendor home" is the home screen of the app's Seller mode, and "Shop mode" is the customer tabs.
 - **Shop (summary)**: a vendor's shop as shown in this phase. Name, approval status (Pending, Approved or Rejected) and optional rejection reason.
 - **Verification / reset code**: a 6-digit, single-use, 10-minute code sent by email. It dies on use, on expiry or after 5 wrong attempts.
 
