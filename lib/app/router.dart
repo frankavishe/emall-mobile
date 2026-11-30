@@ -6,7 +6,15 @@ import '../features/auth/domain/app_mode.dart';
 import '../features/auth/domain/auth_state.dart';
 import '../features/auth/domain/user_profile.dart';
 import '../features/auth/presentation/app_mode_provider.dart';
+import '../features/auth/presentation/admin_blocked_screen.dart';
 import '../features/auth/presentation/auth_controller.dart';
+import '../features/auth/presentation/sign_in_screen.dart';
+import '../features/auth/presentation/splash_screen.dart';
+import 'shells/account_tab_temp.dart';
+import 'shells/customer_shell.dart';
+import 'shells/placeholder_tab.dart';
+import 'shells/rider_shell.dart';
+import 'shells/vendor_shell.dart';
 
 /// Route paths (contracts/navigation.md).
 abstract final class Routes {
@@ -123,11 +131,65 @@ final routerProvider = Provider<GoRouter>((ref) {
       location: state.uri,
     ),
     routes: [
+      GoRoute(
+        path: Routes.splash,
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: Routes.signIn,
+        builder: (context, state) {
+          final q = state.uri.queryParameters;
+          return SignInScreen(
+            reason: UnauthReason.values.asNameMap()[q['reason']],
+            email: q['email'],
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.adminBlocked,
+        builder: (context, state) => const AdminBlockedScreen(),
+      ),
       for (final (path, title) in _placeholderRoutes)
         GoRoute(
           path: path,
           builder: (context, state) => PlaceholderScreen(title: title),
         ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) =>
+            CustomerShell(navigationShell: shell),
+        branches: [
+          _tab(Routes.shopHome, const PlaceholderTab(title: 'Home')),
+          _tab(
+            Routes.shopCategories,
+            const PlaceholderTab(title: 'Categories'),
+          ),
+          _tab(Routes.shopCart, const PlaceholderTab(title: 'Cart')),
+          _tab(Routes.shopOrders, const PlaceholderTab(title: 'Orders')),
+          _tab(Routes.shopAccount, const TempAccountTab()),
+        ],
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => VendorShell(navigationShell: shell),
+        branches: [
+          // Replaced by the vendor home screen in US4 (T061).
+          _tab(Routes.sellerHome, const PlaceholderTab(title: 'My shop')),
+          _tab(Routes.sellerAccount, const TempAccountTab()),
+        ],
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => RiderShell(navigationShell: shell),
+        branches: [
+          _tab(
+            Routes.riderHome,
+            const PlaceholderTab(
+              title: 'Deliveries',
+              message: 'Deliveries arrive in a later update',
+              icon: Icons.delivery_dining_outlined,
+            ),
+          ),
+          _tab(Routes.riderAccount, const TempAccountTab()),
+        ],
+      ),
     ],
   );
   ref.onDispose(() {
@@ -137,28 +199,19 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-/// Every route in the contract. Story tasks swap these for real screens
-/// (T045 and later).
+StatefulShellBranch _tab(String path, Widget screen) => StatefulShellBranch(
+      routes: [GoRoute(path: path, builder: (context, state) => screen)],
+    );
+
+/// Routes whose screens arrive in later stories (US3 to US7).
 const _placeholderRoutes = [
-  (Routes.splash, 'MangiMall'),
-  (Routes.signIn, 'Sign in'),
   (Routes.register, 'Create an account'),
   (Routes.registerCustomer, 'Shop on MangiMall'),
   (Routes.registerVendor, 'Sell on MangiMall'),
   (Routes.forgotPassword, 'Forgot password'),
   (Routes.resetPassword, 'Reset password'),
-  (Routes.adminBlocked, 'Administration'),
   (Routes.verifyEmail, 'Verify email'),
   (Routes.accountEdit, 'Edit profile'),
-  (Routes.shopHome, 'Home'),
-  (Routes.shopCategories, 'Categories'),
-  (Routes.shopCart, 'Cart'),
-  (Routes.shopOrders, 'Orders'),
-  (Routes.shopAccount, 'Account'),
-  (Routes.sellerHome, 'Seller home'),
-  (Routes.sellerAccount, 'Account'),
-  (Routes.riderHome, 'Rider home'),
-  (Routes.riderAccount, 'Account'),
 ];
 
 class PlaceholderScreen extends StatelessWidget {

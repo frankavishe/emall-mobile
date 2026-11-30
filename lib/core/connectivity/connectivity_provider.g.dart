@@ -102,7 +102,7 @@ final class IsOfflineProvider extends $NotifierProvider<IsOffline, bool> {
   }
 }
 
-String _$isOfflineHash() => r'68b75589be8707c1b2b2860a9acd8e1cb833a8ba';
+String _$isOfflineHash() => r'0d104ad6ca546b588a081fafcceb6002135b6571';
 
 /// Whether the app should show the offline banner (research R8).
 ///

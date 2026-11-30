@@ -4,11 +4,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mangimall_mobile/app/app.dart';
 import 'package:mangimall_mobile/core/connectivity/connectivity_provider.dart';
+import 'package:mangimall_mobile/features/auth/data/auth_repository.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../helpers/auth_fixtures.dart';
 
 void main() {
-  testWidgets('boots to the sign-in placeholder', (tester) async {
+  late MockAuthRepository repo;
+
+  setUp(() {
+    repo = MockAuthRepository();
+    // No stored session: the splash restores straight to sign-in.
+    when(() => repo.restoreSession()).thenAnswer((_) async => null);
+  });
+
+  testWidgets('boots to the sign-in screen', (tester) async {
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        authRepositoryProvider.overrideWithValue(repo),
         connectivityChangesProvider.overrideWith(
           (ref) => Stream.value([ConnectivityResult.wifi]),
         ),
@@ -16,7 +29,7 @@ void main() {
       child: const App(),
     ));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'Sign in'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
     expect(find.textContaining("You're offline"), findsNothing);
   });
 
@@ -24,6 +37,7 @@ void main() {
       (tester) async {
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        authRepositoryProvider.overrideWithValue(repo),
         connectivityChangesProvider.overrideWith(
           (ref) => Stream.value([ConnectivityResult.none]),
         ),

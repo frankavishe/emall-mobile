@@ -1,16 +1,97 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/network/api_exception.dart';
+import '../data/auth_repository.dart';
 import '../domain/auth_state.dart';
+import '../domain/user_profile.dart';
+import 'app_mode_provider.dart';
 
 part 'auth_controller.g.dart';
 
-/// Single source of truth for the session (research R11).
-///
-/// Phase 2 stub: boots straight to "signed out" so the router and app shell
-/// can be exercised. T039 replaces `build()` with session restore and adds
-/// signIn / register / signOut / sessionEnded.
+/// Single source of truth for the session (research R11). The transitions
+/// follow data-model.md "AuthState".
 @Riverpod(keepAlive: true)
 class AuthController extends _$AuthController {
+  static const invalidCredentialsMessage = 'Invalid email or password.';
+
+  AuthRepository get _repo => ref.read(authRepositoryProvider);
+
   @override
-  Future<AuthState> build() async => const AuthState.unauthenticated();
+  Future<AuthState> build() => _restore();
+
+  /// unknown -> unauthenticated | authenticated | adminBlocked |
+  /// offlineRestore | unauthenticated(sessionEnded).
+  Future<AuthState> _restore() async {
+    try {
+      final user = await _repo.restoreSession();
+      if (user == null) return const AuthState.unauthenticated();
+      return _signedIn(user);
+    } on ApiException catch (e) {
+      if (e.isOffline) return const AuthState.offlineRestore();
+      if (e.kind == ApiErrorKind.unauthorized ||
+          e.kind == ApiErrorKind.forbidden ||
+          e.kind == ApiErrorKind.validation) {
+        await _repo.clearSession();
+        return const AuthState.unauthenticated(
+          reason: UnauthReason.sessionEnded,
+        );
+      }
+      // Server or unknown errors keep the stored token; offer Retry.
+      return const AuthState.offlineRestore();
+    }
+  }
+
+  /// Splash "Retry" from the offline-restore state.
+  Future<void> retryRestore() async {
+    state = const AsyncData(AuthState.unknown());
+    state = AsyncData(await _restore());
+  }
+
+  /// Signs in with email and password. Throws [ApiException] for the screen
+  /// to show; a 401 becomes the generic "Invalid email or password.".
+  Future<void> login(String email, String password) async {
+    final UserProfile user;
+    try {
+      user = await _repo.login(email: email.trim(), password: password);
+    } on ApiException catch (e) {
+      if (e.kind == ApiErrorKind.unauthorized) {
+        throw ApiException(
+          kind: e.kind,
+          statusCode: e.statusCode,
+          message: invalidCredentialsMessage,
+        );
+      }
+      rethrow;
+    }
+    state = AsyncData(await _signedIn(user));
+  }
+
+  /// Refetches `auth/me` so the router re-evaluates roles. A 401 ends the
+  /// session through the auth interceptor.
+  Future<void> refreshUser() async {
+    final user = await _repo.me();
+    state = AsyncData(await _signedIn(user, resetMode: false));
+  }
+
+  /// Signs out on the server (best effort) and wipes the device.
+  /// T048 adds the confirm flow and session-ended handling.
+  Future<void> signOut() async {
+    await _repo.logout();
+    state = const AsyncData(
+      AuthState.unauthenticated(reason: UnauthReason.signedOut),
+    );
+  }
+
+  /// "Back to sign in" from the admin-blocked screen.
+  void backToSignIn() => state = const AsyncData(AuthState.unauthenticated());
+
+  /// Admins are blocked (server logout + wipe); vendors start in Seller mode.
+  Future<AuthState> _signedIn(UserProfile user, {bool resetMode = true}) async {
+    if (user.isAdmin) {
+      await _repo.logout();
+      return const AuthState.adminBlocked();
+    }
+    if (resetMode) ref.read(appModeProvider.notifier).reset();
+    return AuthState.authenticated(user);
+  }
 }

@@ -8,27 +8,18 @@ part of 'auth_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Single source of truth for the session (research R11).
-///
-/// Phase 2 stub: boots straight to "signed out" so the router and app shell
-/// can be exercised. T039 replaces `build()` with session restore and adds
-/// signIn / register / signOut / sessionEnded.
+/// Single source of truth for the session (research R11). The transitions
+/// follow data-model.md "AuthState".
 
 @ProviderFor(AuthController)
 final authControllerProvider = AuthControllerProvider._();
 
-/// Single source of truth for the session (research R11).
-///
-/// Phase 2 stub: boots straight to "signed out" so the router and app shell
-/// can be exercised. T039 replaces `build()` with session restore and adds
-/// signIn / register / signOut / sessionEnded.
+/// Single source of truth for the session (research R11). The transitions
+/// follow data-model.md "AuthState".
 final class AuthControllerProvider
     extends $AsyncNotifierProvider<AuthController, AuthState> {
-  /// Single source of truth for the session (research R11).
-  ///
-  /// Phase 2 stub: boots straight to "signed out" so the router and app shell
-  /// can be exercised. T039 replaces `build()` with session restore and adds
-  /// signIn / register / signOut / sessionEnded.
+  /// Single source of truth for the session (research R11). The transitions
+  /// follow data-model.md "AuthState".
   AuthControllerProvider._()
     : super(
         from: null,
@@ -48,13 +39,10 @@ final class AuthControllerProvider
   AuthController create() => AuthController();
 }
 
-String _$authControllerHash() => r'1d973433ee52e1d89378c2be214f05064f9649f3';
+String _$authControllerHash() => r'002f0c6e9efa3657f483eea3f81b91d7d2c5dffb';
 
-/// Single source of truth for the session (research R11).
-///
-/// Phase 2 stub: boots straight to "signed out" so the router and app shell
-/// can be exercised. T039 replaces `build()` with session restore and adds
-/// signIn / register / signOut / sessionEnded.
+/// Single source of truth for the session (research R11). The transitions
+/// follow data-model.md "AuthState".
 
 abstract class _$AuthController extends $AsyncNotifier<AuthState> {
   FutureOr<AuthState> build();

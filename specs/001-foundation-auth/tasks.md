@@ -159,7 +159,7 @@
 
 ### Tests for User Story 1
 
-- [ ] T036 [P] [US1] Write `test/features/auth/auth_controller_test.dart` with a mocked `AuthRepository`:
+- [X] T036 [P] [US1] Write `test/features/auth/auth_controller_test.dart` with a mocked `AuthRepository`:
   - restore with no token gives `unauthenticated(none)`
   - restore OK gives `authenticated`
   - restore with a network error gives `offlineRestore`
@@ -167,7 +167,7 @@
   - login with admin roles gives `adminBlocked` and calls logout and wipe
   - login with 401 gives `ApiException` "Invalid email or password."
   - login with 403 surfaces the blocked detail
-- [ ] T037 [P] [US1] Write `test/features/auth/sign_in_screen_test.dart`:
+- [X] T037 [P] [US1] Write `test/features/auth/sign_in_screen_test.dart`:
   - an empty or malformed email shows an inline error and makes no call
   - a generic 401 error is shown
   - the button shows loading and blocks double taps
@@ -175,26 +175,26 @@
 
 ### Implementation for User Story 1
 
-- [ ] T038 [US1] Implement `restoreSession()` in `lib/features/auth/data/auth_repository.dart` (read `TokenStore`, `POST auth/refresh` `{refresh}`, store the rotated token and access, then `GET auth/me`) and `login()` (endpoint 1: store `refresh`, set access, return `UserProfile`).
-- [ ] T039 [US1] Implement `lib/features/auth/presentation/auth_controller.dart`, a Riverpod codegen `AsyncNotifier<AuthState>`:
+- [X] T038 [US1] Implement `restoreSession()` in `lib/features/auth/data/auth_repository.dart` (read `TokenStore`, `POST auth/refresh` `{refresh}`, store the rotated token and access, then `GET auth/me`) and `login()` (endpoint 1: store `refresh`, set access, return `UserProfile`).
+- [X] T039 [US1] Implement `lib/features/auth/presentation/auth_controller.dart`, a Riverpod codegen `AsyncNotifier<AuthState>`:
   - `build()` runs the restore transitions from data-model.md
   - `login(email, password)` goes to `adminBlocked` when the roles contain ADMINISTRATOR, after calling `repository.logout()` and wiping
   - `retryRestore()`
   - `appModeProvider` resets to `seller` for vendors on every sign-in
   - `refreshUser()` refetches `GET auth/me` and replaces the user in `authenticated(...)`, so the router re-evaluates roles. For example, a vendor whose shop access changed, or a user who has become an admin, goes to `adminBlocked`. A 401 ends the session through the interceptor (spec edge case "User role changes or account deactivated").
-- [ ] T040 [P] [US1] Create `lib/features/auth/presentation/splash_screen.dart`: brand logo and spinner. In the `offlineRestore` state it shows "You're offline" with a Retry button that calls `retryRestore()`.
-- [ ] T041 [US1] Create `lib/features/auth/presentation/sign_in_screen.dart`:
+- [X] T040 [P] [US1] Create `lib/features/auth/presentation/splash_screen.dart`: brand logo and spinner. In the `offlineRestore` state it shows "You're offline" with a Retry button that calls `retryRestore()`.
+- [X] T041 [US1] Create `lib/features/auth/presentation/sign_in_screen.dart`:
   - email and password fields (password visibility toggle)
   - client validation: email "basic x@y.z shape", password non-empty
   - a reason banner from the query (`sessionEnded`: "Your session has ended. Please sign in again."; `passwordReset`: "Password updated. Please sign in again.") and an `email` prefill
   - links to `/forgot-password` and `/register`
-- [ ] T042 [P] [US1] Create `lib/features/auth/presentation/admin_blocked_screen.dart` with the text "Administration is available on the MangiMall website" (mangimall.com) and a "Back to sign in" button.
-- [ ] T043 [P] [US1] Create the customer shell and the shared shell scaffold:
+- [X] T042 [P] [US1] Create `lib/features/auth/presentation/admin_blocked_screen.dart` with the text "Administration is available on the MangiMall website" (mangimall.com) and a "Back to sign in" button.
+- [X] T043 [P] [US1] Create the customer shell and the shared shell scaffold:
   - `lib/app/shells/shell_scaffold.dart`: a shared `ShellScaffold(body, navigationBar)` that every shell uses. Shell-wide banners are mounted here only.
   - `lib/app/shells/customer_shell.dart`: a `StatefulShellRoute` with a bottom NavigationBar for Home, Categories, Cart, Orders and Account.
   - The first four tabs are placeholder screens ("Coming soon") in `lib/app/shells/placeholder_tab.dart`.
-- [ ] T044 [P] [US1] Create `lib/app/shells/vendor_shell.dart` (Seller home and Account tabs) and `lib/app/shells/rider_shell.dart` (Rider home placeholder "Deliveries arrive in a later update" and Account tabs).
-- [ ] T045 [US1] Wire the real screens into `lib/app/router.dart`, replacing the placeholders for `/splash`, `/sign-in`, `/admin-blocked` and the three shells. Use a temporary minimal Account tab with a Sign out button; the full version comes in US7.
+- [X] T044 [P] [US1] Create `lib/app/shells/vendor_shell.dart` (Seller home and Account tabs) and `lib/app/shells/rider_shell.dart` (Rider home placeholder "Deliveries arrive in a later update" and Account tabs).
+- [X] T045 [US1] Wire the real screens into `lib/app/router.dart`, replacing the placeholders for `/splash`, `/sign-in`, `/admin-blocked` and the three shells. Use a temporary minimal Account tab with a Sign out button; the full version comes in US7.
 
 **Checkpoint**: T036 and T037 green; quickstart V1–V4 pass on the emulator.
 

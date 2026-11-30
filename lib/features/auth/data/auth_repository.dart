@@ -26,12 +26,27 @@ class AuthRepository {
 
   /// US1 (T038): stored refresh -> `auth/refresh` -> `auth/me`.
   /// Returns null when no token is stored.
-  Future<UserProfile?> restoreSession() =>
-      throw UnimplementedError('T038');
+  Future<UserProfile?> restoreSession() async {
+    final refresh = await _store.readRefresh();
+    if (refresh == null) return null;
+    final tokens = await guard(() => _api.refresh(refresh));
+    final rotated = tokens.refresh;
+    if (rotated != null) await _store.writeRefresh(rotated);
+    _tokens.token = tokens.access;
+    return me();
+  }
 
   /// US1 (T038): endpoint 1.
-  Future<UserProfile> login({required String email, required String password}) =>
-      throw UnimplementedError('T038');
+  Future<UserProfile> login({
+    required String email,
+    required String password,
+  }) async {
+    final res = await guard(
+      () => _api.login(LoginRequest(email: email, password: password)),
+    );
+    await storeSession(res);
+    return res.user ?? await me();
+  }
 
   /// US3 (T052): endpoint 2.
   Future<UserProfile> registerCustomer({
@@ -48,7 +63,17 @@ class AuthRepository {
       throw UnimplementedError('T058');
 
   /// US2 (T047): endpoint 5; always wipes the device.
-  Future<void> logout() => throw UnimplementedError('T047');
+  /// Best effort: server errors are ignored and the device is always wiped.
+  Future<void> logout() async {
+    try {
+      final refresh = await _store.readRefresh();
+      if (refresh != null) await _api.logout(refresh);
+    } catch (_) {
+      // Ignored: signing out must always succeed locally.
+    } finally {
+      await clearSession();
+    }
+  }
 
   /// Endpoint 6.
   Future<UserProfile> me() => guard(_api.me);
