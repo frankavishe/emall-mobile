@@ -2,8 +2,10 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../data/auth_repository.dart';
+import '../data/dto/auth_dtos.dart';
 import '../domain/auth_state.dart';
 import '../domain/user_profile.dart';
+import '../domain/user_role.dart';
 import 'app_mode_provider.dart';
 
 part 'auth_controller.g.dart';
@@ -79,6 +81,28 @@ class AuthController extends _$AuthController {
       password: password,
     );
     state = AsyncData(await _signedIn(user));
+  }
+
+  /// Registers a vendor (US4, FR-019) and signs in; vendors land in Seller
+  /// mode. Returns true when an existing customer account gained the shop
+  /// (HTTP 200) rather than a new account being created (201). Throws
+  /// [ApiException] (with field errors) for the screen to show.
+  Future<bool> registerVendor({
+    required String name,
+    required String email,
+    required String password,
+    required String shopName,
+    BusinessType businessType = BusinessType.goods,
+  }) async {
+    final res = await _repo.registerVendor(RegisterVendorRequest(
+      name: name.trim(),
+      email: email.trim(),
+      password: password,
+      shopName: shopName.trim(),
+      businessType: businessType,
+    ));
+    state = AsyncData(await _signedIn(res.user));
+    return res.wasUpgrade;
   }
 
   /// Refetches `auth/me` so the router re-evaluates roles. A 401 ends the

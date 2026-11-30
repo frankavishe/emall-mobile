@@ -263,24 +263,24 @@
 
 ### Tests for User Story 4
 
-- [ ] T056 [P] [US4] Write `test/features/vendor_status/vendor_home_screen_test.dart`:
+- [X] T056 [P] [US4] Write `test/features/vendor_status/vendor_home_screen_test.dart`:
   - PENDING shows "Pending approval" and locked tools with "Your shop is awaiting approval by MangiMall."
   - REJECTED shows the `statusReason`
   - one APPROVED shop among several unlocks the tools
   - pull-to-refresh refetches
-- [ ] T057 [P] [US4] Write `test/features/auth/register_vendor_screen_test.dart`: the business type defaults to Goods; a `shop_name` field error is shown; a 200 response shows "Your shop was added to your existing account."
+- [X] T057 [P] [US4] Write `test/features/auth/register_vendor_screen_test.dart`: the business type defaults to Goods; a `shop_name` field error is shown; a 200 response shows "Your shop was added to your existing account."
 
 ### Implementation for User Story 4
 
-- [ ] T058 [US4] Implement `registerVendor()` in `lib/features/auth/data/auth_repository.dart` (endpoint 3: body `{name, email, password, shop_name, business_type}`; 201 is new, 200 is an upgrade) and in `lib/features/auth/presentation/auth_controller.dart`, returning a `wasUpgrade` flag.
-- [ ] T059 [US4] Create `lib/features/auth/presentation/register_vendor_screen.dart`: name, email, password, shop name ("trimmed, non-empty, ≤255") and a business type segmented control (Goods/Services).
-- [ ] T060 [P] [US4] Create `lib/features/vendor_status/data/vendor_shops_repository.dart`: `GET vendor/shops`, a **non-paginated** list mapped to `List<ShopSummary>`. A 403 returns an empty list.
-- [ ] T061 [US4] Create `lib/features/vendor_status/presentation/vendor_home_screen.dart`:
+- [X] T058 [US4] Implement `registerVendor()` in `lib/features/auth/data/auth_repository.dart` (endpoint 3: body `{name, email, password, shop_name, business_type}`; 201 is new, 200 is an upgrade) and in `lib/features/auth/presentation/auth_controller.dart`, returning a `wasUpgrade` flag.
+- [X] T059 [US4] Create `lib/features/auth/presentation/register_vendor_screen.dart`: name, email, password, shop name ("trimmed, non-empty, ≤255") and a business type segmented control (Goods/Services).
+- [X] T060 [P] [US4] Create `lib/features/vendor_status/data/vendor_shops_repository.dart`: `GET vendor/shops`, a **non-paginated** list mapped to `List<ShopSummary>`. A 403 returns an empty list.
+- [X] T061 [US4] Create `lib/features/vendor_status/presentation/vendor_home_screen.dart`:
   - a `vendorShopsProvider` with `AsyncView`
   - a shop card with a status chip in the status colors and the rejection reason
   - a "Seller tools" section (Products, Orders, Earnings, shown disabled with a lock) that unlocks only when any shop is APPROVED; the tools themselves arrive in Phase 006
   - `RefreshIndicator`, plus a refetch on `AppLifecycleState.resumed`
-- [ ] T062 [US4] Implement the Seller/Shop mode switch:
+- [X] T062 [US4] Implement the Seller/Shop mode switch:
   - Add `appModeProvider` in `lib/features/auth/presentation/app_mode_provider.dart`.
   - Add `ModeSwitchTile` in `lib/features/auth/presentation/mode_switch_tile.dart`. It shows "Switch to shopping" in seller mode and "Switch to selling" in shopper mode, and is rendered only when `isVendor`.
   - Update the redirect in `lib/app/router.dart`.

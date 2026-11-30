@@ -64,10 +64,15 @@ class AuthRepository {
   }
 
   /// US4 (T058): endpoint 3.
+  /// `wasUpgrade` is true when an existing customer gained a shop (200).
   Future<({UserProfile user, bool wasUpgrade})> registerVendor(
     RegisterVendorRequest request,
-  ) =>
-      throw UnimplementedError('T058');
+  ) async {
+    final res = await guard(() => _api.registerVendor(request));
+    await storeSession(res.tokens);
+    final user = res.tokens.user ?? await me();
+    return (user: user, wasUpgrade: res.wasUpgrade);
+  }
 
   /// US2 (T047): endpoint 5; always wipes the device.
   /// Best effort: server errors are ignored and the device is always wiped.

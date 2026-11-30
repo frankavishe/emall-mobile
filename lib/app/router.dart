@@ -10,8 +10,10 @@ import '../features/auth/presentation/admin_blocked_screen.dart';
 import '../features/auth/presentation/auth_controller.dart';
 import '../features/auth/presentation/register_choice_screen.dart';
 import '../features/auth/presentation/register_customer_screen.dart';
+import '../features/auth/presentation/register_vendor_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/auth/presentation/splash_screen.dart';
+import '../features/vendor_status/presentation/vendor_home_screen.dart';
 import 'shells/account_tab_temp.dart';
 import 'shells/customer_shell.dart';
 import 'shells/placeholder_tab.dart';
@@ -156,6 +158,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const RegisterCustomerScreen(),
       ),
       GoRoute(
+        path: Routes.registerVendor,
+        builder: (context, state) => const RegisterVendorScreen(),
+      ),
+      GoRoute(
         path: Routes.adminBlocked,
         builder: (context, state) => const AdminBlockedScreen(),
       ),
@@ -181,8 +187,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => VendorShell(navigationShell: shell),
         branches: [
-          // Replaced by the vendor home screen in US4 (T061).
-          _tab(Routes.sellerHome, const PlaceholderTab(title: 'My shop')),
+          _tab(Routes.sellerHome, const VendorHomeScreen()),
           _tab(Routes.sellerAccount, const TempAccountTab()),
         ],
       ),
@@ -213,9 +218,8 @@ StatefulShellBranch _tab(String path, Widget screen) => StatefulShellBranch(
       routes: [GoRoute(path: path, builder: (context, state) => screen)],
     );
 
-/// Routes whose screens arrive in later stories (US4 to US7).
+/// Routes whose screens arrive in later stories (US5 to US7).
 const _placeholderRoutes = [
-  (Routes.registerVendor, 'Sell on MangiMall'),
   (Routes.forgotPassword, 'Forgot password'),
   (Routes.resetPassword, 'Reset password'),
   (Routes.verifyEmail, 'Verify email'),

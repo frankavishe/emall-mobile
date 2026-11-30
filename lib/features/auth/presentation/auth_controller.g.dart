@@ -39,7 +39,7 @@ final class AuthControllerProvider
   AuthController create() => AuthController();
 }
 
-String _$authControllerHash() => r'b9f7aaa6538e4c2013e8a98e7b9d64f75c666219';
+String _$authControllerHash() => r'be8d4cbdc5c7143c3190eb4c2da41979f2fc5f2a';
 
 /// Single source of truth for the session (research R11). The transitions
 /// follow data-model.md "AuthState".
