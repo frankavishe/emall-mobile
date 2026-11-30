@@ -1,19 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Temporary bootstrap. Replaced by `ProviderScope(child: App())` in T035
-/// (specs/001-foundation-auth/tasks.md).
+import 'app/app.dart';
+
 void main() {
-  runApp(const _BootstrapPlaceholder());
-}
-
-class _BootstrapPlaceholder extends StatelessWidget {
-  const _BootstrapPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      title: 'MangiMall',
-      home: Scaffold(body: Center(child: Text('MangiMall'))),
-    );
-  }
+  runApp(const ProviderScope(child: App()));
 }

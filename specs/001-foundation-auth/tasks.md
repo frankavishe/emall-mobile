@@ -79,73 +79,73 @@
   - `read_refresh(request)`: mobile reads `request.data.get("refresh")`; web reads the cookie.
 - [X] T012 Use the helpers in `RegisterCustomerView`, `RegisterVendorView`, `LoginView`, `RefreshView` and `LogoutView` in `emall/backend/apps/accounts/views.py`. Only web calls `clear_refresh_cookie`. Update the module docstring (line 5) to mention mobile mode.
 - [X] T013 [P] In `emall/backend/.env.example`, set `ALLOWED_HOSTS=localhost,127.0.0.1,10.0.2.2` and add a comment about setting `AWS_S3_CUSTOM_DOMAIN` to a device-reachable host for avatars.
-- [ ] T014 Run `pytest tests/accounts` in `emall/backend`. All existing tests and the new ones must pass. Then run the curl check from quickstart.md §1 step 4.
+- [X] T014 Run `pytest tests/accounts` in `emall/backend`. All existing tests and the new ones must pass. Then run the curl check from quickstart.md §1 step 4.
 
 ### Phase 2b: Mobile core
 
-- [ ] T015 [P] Create `lib/app/env.dart`:
+- [X] T015 [P] Create `lib/app/env.dart`:
   - `enum Env {dev, staging, prod}` parsed from `String.fromEnvironment('ENV', defaultValue: 'dev')`.
   - `apiBaseUrl` overridable by `String.fromEnvironment('API_BASE_URL')`, with defaults: dev `http://10.0.2.2:8000/api/`, staging `https://staging-api.mangimall.com/api/` (`// TODO(confirm): staging host`), prod `https://api.mangimall.com/api/`.
-- [ ] T016 [P] Create `lib/app/theme.dart` with light and dark `ThemeData`:
+- [X] T016 [P] Create `lib/app/theme.dart` with light and dark `ThemeData`:
   - colors: navy `#0f2a4a`, `#16344f`, `#24476b`; teal `#2dd4bf`, `#5eead4`, `#ccfbf1`; canvas `#f3f4f6`; ink `#0f172a`
   - status colors: pending `#f59e0b`, approved `#22c55e`, rejected `#ef4444`, exposed via a `ThemeExtension`
   - input and button radius 12, card radius 20
-- [ ] T017 [P] Write `test/core/api_exception_test.dart` for the R12 mappings:
+- [X] T017 [P] Write `test/core/api_exception_test.dart` for the R12 mappings:
   - `detail` becomes the message; field lists become `fieldErrors`
   - 401 maps to unauthorized, 403 to forbidden (keeping detail), 429 to throttled ("Too many attempts, please wait and try again.")
   - 5xx maps to "Something went wrong."
   - connectionError and timeout map to network
-- [ ] T018 [P] Implement `lib/core/network/api_exception.dart`: `ApiException{kind, statusCode, message, fieldErrors}` with kinds `network, timeout, unauthorized, forbidden, validation, throttled, server, unknown`, and `factory ApiException.fromDio(DioException)`.
-- [ ] T019 [P] Write `test/core/token_store_test.dart` with a mocked `FlutterSecureStorage`: read, write and clear of key `mm_refresh_token`.
-- [ ] T020 [P] Implement `lib/core/storage/token_store.dart`: `TokenStore` with `readRefresh()`, `writeRefresh(String)` and `clear()`. Android uses `encryptedSharedPreferences: true`. Provide it with a Riverpod provider.
-- [ ] T021 [P] Write `test/core/redaction_test.dart` asserting that `RedactingLogInterceptor` masks:
+- [X] T018 [P] Implement `lib/core/network/api_exception.dart`: `ApiException{kind, statusCode, message, fieldErrors}` with kinds `network, timeout, unauthorized, forbidden, validation, throttled, server, unknown`, and `factory ApiException.fromDio(DioException)`.
+- [X] T019 [P] Write `test/core/token_store_test.dart` with a mocked `FlutterSecureStorage`: read, write and clear of key `mm_refresh_token`.
+- [X] T020 [P] Implement `lib/core/storage/token_store.dart`: `TokenStore` with `readRefresh()`, `writeRefresh(String)` and `clear()`. Android uses `encryptedSharedPreferences: true`. Provide it with a Riverpod provider.
+- [X] T021 [P] Write `test/core/redaction_test.dart` asserting that `RedactingLogInterceptor` masks:
   - the `Authorization` header
   - the JSON keys `password`, `new_password`, `code`, `refresh`, `access`, `phone`, `msisdn`
   - and skips multipart bodies
-- [ ] T022 [P] Implement `lib/core/network/redacting_log_interceptor.dart`, logging via `debugPrint`. It is only added when `Env.dev`.
-- [ ] T023 Write `test/core/auth_interceptor_test.dart` using http_mock_adapter:
+- [X] T022 [P] Implement `lib/core/network/redacting_log_interceptor.dart`, logging via `debugPrint`. It is only added when `Env.dev`.
+- [X] T023 Write `test/core/auth_interceptor_test.dart` using http_mock_adapter:
   - (a) the bearer header is attached
   - (b) three concurrent 401s trigger exactly ONE `POST auth/refresh` and all three retry with the new token
   - (c) the rotated refresh token is written before the waiters resume
   - (d) a failed refresh calls `onSessionEnded` and clears the store
   - (e) a 401 from `auth/*` endpoints never triggers a refresh
-- [ ] T024 Implement `lib/core/network/auth_interceptor.dart` as a `QueuedInterceptor`:
+- [X] T024 Implement `lib/core/network/auth_interceptor.dart` as a `QueuedInterceptor`:
   - Holds the in-memory access token through `AccessTokenHolder`.
   - Has a single-flight `Completer<String?>` refresh that posts `{refresh}` on a separate bare `Dio`.
   - Retries the original request once, and calls `onSessionEnded` on failure.
   - Implements research R2. Must make T023 pass.
-- [ ] T025a [P] Write `test/core/retry_interceptor_test.dart`:
+- [X] T025a [P] Write `test/core/retry_interceptor_test.dart`:
   - GET/HEAD requests that fail with connectionError or timeout are retried up to 2 times, with 0.5 s then 1.5 s backoff
   - POST/PATCH/PUT/DELETE are never retried
   - HTTP error responses (4xx/5xx) are never retried
-- [ ] T025b [P] Implement `lib/core/network/retry_interceptor.dart`: a `RetryInterceptor` that retries idempotent requests only (Constitution VI, "retry on idempotent requests"). It must make T025a pass.
-- [ ] T025 Implement `lib/core/network/api_client.dart`: a Riverpod provider building `Dio` with:
+- [X] T025b [P] Implement `lib/core/network/retry_interceptor.dart`: a `RetryInterceptor` that retries idempotent requests only (Constitution VI, "retry on idempotent requests"). It must make T025a pass.
+- [X] T025 Implement `lib/core/network/api_client.dart`: a Riverpod provider building `Dio` with:
   - `baseUrl` = `Env.apiBaseUrl`
   - headers `X-Client: mobile` and `Accept: application/json`
   - connect and receive timeouts of 15 s
   - interceptors, in this order: `RetryInterceptor` (T025b), `AuthInterceptor`, and (dev only) `RedactingLogInterceptor`
   - plus `AccessTokenHolder` (an in-memory `String?`)
-- [ ] T026 [P] Implement `lib/core/connectivity/connectivity_provider.dart`: `isOfflineProvider` combines the `connectivity_plus` stream with request outcomes. It is set by an interceptor `onError` (connectionError or timeout) and cleared on any success (research R8).
-- [ ] T027 [P] Create shared widgets in `lib/core/widgets/`:
+- [X] T026 [P] Implement `lib/core/connectivity/connectivity_provider.dart`: `isOfflineProvider` combines the `connectivity_plus` stream with request outcomes. It is set by an interceptor `onError` (connectionError or timeout) and cleared on any success (research R8).
+- [X] T027 [P] Create shared widgets in `lib/core/widgets/`:
   - `offline_banner.dart`
   - `async_view.dart`: loading, empty and error-with-Retry states for an `AsyncValue`
   - `primary_button.dart`: shows a loading state and blocks double taps
   - `app_text_field.dart`: shows `errorText` from fieldErrors
   - `brand_logo.dart`: light or dark asset
-- [ ] T028 [P] Create the domain models with freezed and json_serializable in `lib/features/auth/domain/`, following data-model.md:
+- [X] T028 [P] Create the domain models with freezed and json_serializable in `lib/features/auth/domain/`, following data-model.md:
   - `user_role.dart`: `CUSTOMER|VENDOR|RIDER|ADMINISTRATOR|unknown`; an unknown value parses as `unknown`.
   - `shop_summary.dart`: `id int, name String, status ShopStatus PENDING|APPROVED|REJECTED, statusReason String?, businessType GOODS|SERVICES, logoUrl String?`.
   - `user_profile.dart`: `id int, name String "non-empty", email String "lowercase", phone String?, avatarUrl String?, role, roles List<UserRole> "routing source", isEmailVerified bool, shops List<ShopSummary> default [], dateJoined DateTime, lastLogin DateTime?`, with getters `isVendor`, `isRider`, `isAdmin`, `initials`. It ignores `admin_role`, `admin_role_label` and `permissions`.
-- [ ] T029 [P] Create `lib/features/auth/domain/auth_state.dart`, a sealed `AuthState` with `unknown`, `offlineRestore`, `unauthenticated(reason: none|sessionEnded|passwordReset|signedOut, prefillEmail?)`, `authenticated(UserProfile)` and `adminBlocked`. Also create `lib/features/auth/domain/app_mode.dart` (`seller|shopper`).
-- [ ] T030 [P] Write `test/features/auth/user_profile_test.dart`: parse the sample JSON from contracts/backend-auth-api.md; vendor roles give `isVendor`; a missing `shops` gives an empty list; an unknown role parses as `unknown`.
-- [ ] T031 Create `lib/features/auth/data/auth_api.dart`, a thin dio wrapper for endpoints 1–6 and 10–13 in contracts/backend-auth-api.md. Paths have no trailing slash. Requests use DTOs in `lib/features/auth/data/dto/`: `LoginRequest`, `RegisterCustomerRequest`, `RegisterVendorRequest`, `TokenResponse{access, refresh, user, shops?}`.
-- [ ] T032 Create `lib/features/auth/data/auth_repository.dart` with `login`, `registerCustomer`, `registerVendor`, `restoreSession`, `logout`, `me`, `requestVerification`, `confirmVerification`, `requestPasswordReset` and `confirmPasswordReset`. On success it stores tokens through `TokenStore` and `AccessTokenHolder`. It maps errors to `ApiException`. Bodies are filled in by the story tasks.
-- [ ] T033 Write `test/app/router_redirect_test.dart` with a table test of the redirect rules in contracts/navigation.md. Cover every `AuthState`, the roles `[CUSTOMER]`, `[CUSTOMER,VENDOR]`, `[RIDER]`, and both `AppMode`s.
-- [ ] T034 Implement `lib/app/router.dart`:
+- [X] T029 [P] Create `lib/features/auth/domain/auth_state.dart`, a sealed `AuthState` with `unknown`, `offlineRestore`, `unauthenticated(reason: none|sessionEnded|passwordReset|signedOut, prefillEmail?)`, `authenticated(UserProfile)` and `adminBlocked`. Also create `lib/features/auth/domain/app_mode.dart` (`seller|shopper`).
+- [X] T030 [P] Write `test/features/auth/user_profile_test.dart`: parse the sample JSON from contracts/backend-auth-api.md; vendor roles give `isVendor`; a missing `shops` gives an empty list; an unknown role parses as `unknown`.
+- [X] T031 Create `lib/features/auth/data/auth_api.dart`, a thin dio wrapper for endpoints 1–6 and 10–13 in contracts/backend-auth-api.md. Paths have no trailing slash. Requests use DTOs in `lib/features/auth/data/dto/`: `LoginRequest`, `RegisterCustomerRequest`, `RegisterVendorRequest`, `TokenResponse{access, refresh, user, shops?}`.
+- [X] T032 Create `lib/features/auth/data/auth_repository.dart` with `login`, `registerCustomer`, `registerVendor`, `restoreSession`, `logout`, `me`, `requestVerification`, `confirmVerification`, `requestPasswordReset` and `confirmPasswordReset`. On success it stores tokens through `TokenStore` and `AccessTokenHolder`. It maps errors to `ApiException`. Bodies are filled in by the story tasks.
+- [X] T033 Write `test/app/router_redirect_test.dart` with a table test of the redirect rules in contracts/navigation.md. Cover every `AuthState`, the roles `[CUSTOMER]`, `[CUSTOMER,VENDOR]`, `[RIDER]`, and both `AppMode`s.
+- [X] T034 Implement `lib/app/router.dart`:
   - a go_router with every route from contracts/navigation.md, using placeholder screens for routes that don't exist yet
   - a `redirect` function that is pure and exported for T033
   - `refreshListenable` bridged from `authControllerProvider` and `appModeProvider`
-- [ ] T035 Implement `lib/app/app.dart` (`MaterialApp.router` with light and dark themes, `themeMode: system`, and the `OfflineBanner` overlay via `builder`) and `lib/main.dart` (`ProviderScope(child: App())`). Run `dart run build_runner build -d`.
+- [X] T035 Implement `lib/app/app.dart` (`MaterialApp.router` with light and dark themes, `themeMode: system`, and the `OfflineBanner` overlay via `builder`) and `lib/main.dart` (`ProviderScope(child: App())`). Run `dart run build_runner build -d`.
 
 **Checkpoint**: `flutter analyze` reports no issues, `flutter test` is green (T017, T019, T021, T023, T030, T033), and the app boots on the emulator to the splash or sign-in placeholder. Backend T014 is green.
 

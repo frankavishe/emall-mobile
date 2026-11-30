@@ -1,0 +1,115 @@
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/network/auth_interceptor.dart';
+import '../../../core/storage/token_store.dart';
+import '../domain/user_profile.dart';
+import 'auth_api.dart';
+import 'dto/auth_dtos.dart';
+
+part 'auth_repository.g.dart';
+
+/// Session-aware auth operations. Every method throws [ApiException] on
+/// failure. Method bodies are filled in by the user-story tasks (T038, T047,
+/// T052, T058, T064, T067); the shared plumbing lives here.
+class AuthRepository {
+  AuthRepository({
+    required this._api,
+    required this._store,
+    required this._tokens,
+  });
+
+  final AuthApi _api;
+  final TokenStore _store;
+  final AccessTokenHolder _tokens;
+
+  /// US1 (T038): stored refresh -> `auth/refresh` -> `auth/me`.
+  /// Returns null when no token is stored.
+  Future<UserProfile?> restoreSession() =>
+      throw UnimplementedError('T038');
+
+  /// US1 (T038): endpoint 1.
+  Future<UserProfile> login({required String email, required String password}) =>
+      throw UnimplementedError('T038');
+
+  /// US3 (T052): endpoint 2.
+  Future<UserProfile> registerCustomer({
+    required String name,
+    required String email,
+    required String password,
+  }) =>
+      throw UnimplementedError('T052');
+
+  /// US4 (T058): endpoint 3.
+  Future<({UserProfile user, bool wasUpgrade})> registerVendor(
+    RegisterVendorRequest request,
+  ) =>
+      throw UnimplementedError('T058');
+
+  /// US2 (T047): endpoint 5; always wipes the device.
+  Future<void> logout() => throw UnimplementedError('T047');
+
+  /// Endpoint 6.
+  Future<UserProfile> me() => guard(_api.me);
+
+  /// US5 (T064): endpoint 10.
+  Future<void> requestVerification() => throw UnimplementedError('T064');
+
+  /// US5 (T064): endpoint 11.
+  Future<void> confirmVerification({
+    required String email,
+    required String code,
+  }) =>
+      throw UnimplementedError('T064');
+
+  /// US6 (T067): endpoint 12.
+  Future<void> requestPasswordReset(String email) =>
+      throw UnimplementedError('T067');
+
+  /// US6 (T067): endpoint 13.
+  Future<void> confirmPasswordReset({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) =>
+      throw UnimplementedError('T067');
+
+  // ---- shared plumbing ----
+
+  /// Stores a token response: the refresh token in secure storage *first*,
+  /// then the access token in memory.
+  Future<void> storeSession(TokenResponse tokens) async {
+    final refresh = tokens.refresh;
+    if (refresh == null) {
+      throw const ApiException(
+        kind: ApiErrorKind.unknown,
+        message: ApiException.genericMessage,
+      );
+    }
+    await _store.writeRefresh(refresh);
+    _tokens.token = tokens.access;
+  }
+
+  /// Forgets the session on this device.
+  Future<void> clearSession() async {
+    _tokens.clear();
+    await _store.clear();
+  }
+
+  /// Runs [call] and rethrows any failure as an [ApiException].
+  Future<T> guard<T>(Future<T> Function() call) async {
+    try {
+      return await call();
+    } catch (e) {
+      throw ApiException.from(e);
+    }
+  }
+}
+
+@Riverpod(keepAlive: true)
+AuthRepository authRepository(Ref ref) => AuthRepository(
+      api: ref.watch(authApiProvider),
+      store: ref.watch(tokenStoreProvider),
+      tokens: ref.watch(accessTokenHolderProvider),
+    );
