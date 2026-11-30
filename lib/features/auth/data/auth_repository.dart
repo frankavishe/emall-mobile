@@ -53,8 +53,15 @@ class AuthRepository {
     required String name,
     required String email,
     required String password,
-  }) =>
-      throw UnimplementedError('T052');
+  }) async {
+    final res = await guard(
+      () => _api.registerCustomer(
+        RegisterCustomerRequest(name: name, email: email, password: password),
+      ),
+    );
+    await storeSession(res);
+    return res.user ?? await me();
+  }
 
   /// US4 (T058): endpoint 3.
   Future<({UserProfile user, bool wasUpgrade})> registerVendor(

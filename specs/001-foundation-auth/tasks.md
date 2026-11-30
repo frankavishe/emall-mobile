@@ -208,17 +208,17 @@
 
 ### Tests for User Story 2
 
-- [ ] T046 [P] [US2] Extend `test/features/auth/auth_controller_test.dart`:
+- [X] T046 [P] [US2] Extend `test/features/auth/auth_controller_test.dart`:
   - `onSessionEnded` from the interceptor gives `unauthenticated(sessionEnded)` and a wiped store
   - `signOut()` calls `auth/logout` with `{refresh}` then wipes, giving `unauthenticated(signedOut)`
   - `signOut()` with a network error still wipes and signs out
 
 ### Implementation for User Story 2
 
-- [ ] T047 [US2] Implement `logout()` in `lib/features/auth/data/auth_repository.dart`: POST `auth/logout` `{refresh}` and ignore any error, then always run `TokenStore.clear()` and clear `AccessTokenHolder`.
-- [ ] T048 [US2] Wire `AuthInterceptor.onSessionEnded` (in `lib/core/network/api_client.dart`) to `authControllerProvider.notifier.sessionEnded()`. Implement `sessionEnded()` and `signOut()` in `lib/features/auth/presentation/auth_controller.dart`.
-- [ ] T049 [US2] Add a sign-out confirm dialog (`lib/core/widgets/confirm_dialog.dart`) and use it from the Account tab.
-- [ ] T050 [US2] In `lib/app/app.dart`, add an `AppLifecycleListener`. On resume:
+- [X] T047 [US2] Implement `logout()` in `lib/features/auth/data/auth_repository.dart`: POST `auth/logout` `{refresh}` and ignore any error, then always run `TokenStore.clear()` and clear `AccessTokenHolder`.
+- [X] T048 [US2] Wire `AuthInterceptor.onSessionEnded` (in `lib/core/network/api_client.dart`) to `authControllerProvider.notifier.sessionEnded()`. Implement `sessionEnded()` and `signOut()` in `lib/features/auth/presentation/auth_controller.dart`.
+- [X] T049 [US2] Add a sign-out confirm dialog (`lib/core/widgets/confirm_dialog.dart`) and use it from the Account tab.
+- [X] T050 [US2] In `lib/app/app.dart`, add an `AppLifecycleListener`. On resume:
   - while in `offlineRestore`, call `retryRestore()`
   - while `authenticated`, call `refreshUser()` (T039)
 
@@ -234,17 +234,17 @@
 
 ### Tests for User Story 3
 
-- [ ] T051 [P] [US3] Write `test/features/auth/register_customer_screen_test.dart`:
+- [X] T051 [P] [US3] Write `test/features/auth/register_customer_screen_test.dart`:
   - server field errors on `email` and `password` show under the fields
   - client validation: name "trimmed, non-empty, ≤255"; password "≥8 chars client-side"
   - on success, the controller becomes authenticated
 
 ### Implementation for User Story 3
 
-- [ ] T052 [US3] Implement `registerCustomer()` in `lib/features/auth/data/auth_repository.dart` (endpoint 2: store tokens, return the user) and `registerCustomer()` in `lib/features/auth/presentation/auth_controller.dart`.
-- [ ] T053 [P] [US3] Create `lib/features/auth/presentation/register_choice_screen.dart` with exactly two options, "Shop on MangiMall" (Customer) and "Sell on MangiMall" (Vendor). There is NO rider option (FR-020).
-- [ ] T054 [US3] Create `lib/features/auth/presentation/register_customer_screen.dart`: name, email and password fields with fieldErrors mapping and a link to sign in.
-- [ ] T055 [US3] Create `lib/core/widgets/verify_email_banner.dart`:
+- [X] T052 [US3] Implement `registerCustomer()` in `lib/features/auth/data/auth_repository.dart` (endpoint 2: store tokens, return the user) and `registerCustomer()` in `lib/features/auth/presentation/auth_controller.dart`.
+- [X] T053 [P] [US3] Create `lib/features/auth/presentation/register_choice_screen.dart` with exactly two options, "Shop on MangiMall" (Customer) and "Sell on MangiMall" (Vendor). There is NO rider option (FR-020).
+- [X] T054 [US3] Create `lib/features/auth/presentation/register_customer_screen.dart`: name, email and password fields with fieldErrors mapping and a link to sign in.
+- [X] T055 [US3] Create `lib/core/widgets/verify_email_banner.dart`:
   - shown while `!user.isEmailVerified`
   - links to `/verify-email`
   - can be hidden for the current app session via `verifyBannerDismissedProvider`

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../app/env.dart';
+import '../../features/auth/presentation/auth_controller.dart';
 import '../connectivity/connectivity_provider.dart';
 import '../storage/token_store.dart';
 import 'auth_interceptor.dart';
@@ -37,7 +38,10 @@ AuthInterceptor authInterceptor(Ref ref) => AuthInterceptor(
       tokens: ref.watch(accessTokenHolderProvider),
       store: ref.watch(tokenStoreProvider),
       bareDio: ref.watch(bareDioProvider),
-      // T048 sets onSessionEnded to the auth controller's sessionEnded().
+      // Read lazily: watching the controller here would create a cycle
+      // (controller -> repository -> api -> apiClient -> this interceptor).
+      onSessionEnded: () =>
+          ref.read(authControllerProvider.notifier).sessionEnded(),
     );
 
 /// The app's API client (Constitution VI): mobile-mode headers, 15 s

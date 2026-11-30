@@ -8,6 +8,8 @@ import '../features/auth/domain/user_profile.dart';
 import '../features/auth/presentation/app_mode_provider.dart';
 import '../features/auth/presentation/admin_blocked_screen.dart';
 import '../features/auth/presentation/auth_controller.dart';
+import '../features/auth/presentation/register_choice_screen.dart';
+import '../features/auth/presentation/register_customer_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/auth/presentation/splash_screen.dart';
 import 'shells/account_tab_temp.dart';
@@ -146,6 +148,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: Routes.register,
+        builder: (context, state) => const RegisterChoiceScreen(),
+      ),
+      GoRoute(
+        path: Routes.registerCustomer,
+        builder: (context, state) => const RegisterCustomerScreen(),
+      ),
+      GoRoute(
         path: Routes.adminBlocked,
         builder: (context, state) => const AdminBlockedScreen(),
       ),
@@ -203,10 +213,8 @@ StatefulShellBranch _tab(String path, Widget screen) => StatefulShellBranch(
       routes: [GoRoute(path: path, builder: (context, state) => screen)],
     );
 
-/// Routes whose screens arrive in later stories (US3 to US7).
+/// Routes whose screens arrive in later stories (US4 to US7).
 const _placeholderRoutes = [
-  (Routes.register, 'Create an account'),
-  (Routes.registerCustomer, 'Shop on MangiMall'),
   (Routes.registerVendor, 'Sell on MangiMall'),
   (Routes.forgotPassword, 'Forgot password'),
   (Routes.resetPassword, 'Reset password'),

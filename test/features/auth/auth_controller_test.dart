@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mangimall_mobile/core/network/api_client.dart';
 import 'package:mangimall_mobile/core/network/api_exception.dart';
+import 'package:mangimall_mobile/core/storage/token_store.dart';
 import 'package:mangimall_mobile/features/auth/data/auth_repository.dart';
 import 'package:mangimall_mobile/features/auth/domain/app_mode.dart';
 import 'package:mangimall_mobile/features/auth/domain/auth_state.dart';
@@ -11,6 +13,8 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/auth_fixtures.dart';
 
+class MockTokenStore extends Mock implements TokenStore {}
+
 void main() {
   late MockAuthRepository repo;
   late ProviderContainer container;
@@ -19,8 +23,14 @@ void main() {
     repo = MockAuthRepository();
     when(() => repo.logout()).thenAnswer((_) async {});
     when(() => repo.clearSession()).thenAnswer((_) async {});
+    final store = MockTokenStore();
+    when(store.clear).thenAnswer((_) async {});
+    when(store.readRefresh).thenAnswer((_) async => null);
     container = ProviderContainer(
-      overrides: [authRepositoryProvider.overrideWithValue(repo)],
+      overrides: [
+        authRepositoryProvider.overrideWithValue(repo),
+        tokenStoreProvider.overrideWithValue(store),
+      ],
     );
     addTearDown(container.dispose);
   });
@@ -175,5 +185,43 @@ void main() {
     await restored();
     controller().backToSignIn();
     expect(current(), const AuthState.unauthenticated());
+  });
+
+  group('session end / sign out (US2)', () {
+    setUp(() {
+      when(() => repo.restoreSession())
+          .thenAnswer((_) async => userWith([UserRole.customer]));
+    });
+
+    test('onSessionEnded from the interceptor gives sessionEnded and wipes',
+        () async {
+      await restored();
+      container.read(authInterceptorProvider).onSessionEnded!();
+      await pumpEventQueue();
+      expect(
+        current(),
+        const AuthState.unauthenticated(reason: UnauthReason.sessionEnded),
+      );
+      verify(() => repo.clearSession()).called(1);
+    });
+
+    test('sessionEnded while signed out changes nothing', () async {
+      when(() => repo.restoreSession()).thenAnswer((_) async => null);
+      await restored();
+      await controller().sessionEnded();
+      expect(current(), const AuthState.unauthenticated());
+      verifyNever(() => repo.clearSession());
+    });
+
+    test('signOut calls logout and gives unauthenticated(signedOut)',
+        () async {
+      await restored();
+      await controller().signOut();
+      verify(() => repo.logout()).called(1);
+      expect(
+        current(),
+        const AuthState.unauthenticated(reason: UnauthReason.signedOut),
+      );
+    });
   });
 }

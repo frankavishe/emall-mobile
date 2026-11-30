@@ -66,6 +66,21 @@ class AuthController extends _$AuthController {
     state = AsyncData(await _signedIn(user));
   }
 
+  /// Creates a customer account and signs in (US3, FR-018/021). Throws
+  /// [ApiException] (with field errors) for the screen to show.
+  Future<void> registerCustomer({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    final user = await _repo.registerCustomer(
+      name: name.trim(),
+      email: email.trim(),
+      password: password,
+    );
+    state = AsyncData(await _signedIn(user));
+  }
+
   /// Refetches `auth/me` so the router re-evaluates roles. A 401 ends the
   /// session through the auth interceptor.
   Future<void> refreshUser() async {
@@ -73,8 +88,25 @@ class AuthController extends _$AuthController {
     state = AsyncData(await _signedIn(user, resetMode: false));
   }
 
-  /// Signs out on the server (best effort) and wipes the device.
-  /// T048 adds the confirm flow and session-ended handling.
+  /// Called by the auth interceptor when a refresh is refused (FR-015).
+  /// The interceptor has already wiped the store; clearing again is
+  /// idempotent. Ignored while signed out or while a restore is running
+  /// (the restore handles its own 401).
+  Future<void> sessionEnded() async {
+    final current = state.value;
+    if (current == null ||
+        current is AuthUnauthenticated ||
+        current is AuthUnknown) {
+      return;
+    }
+    await _repo.clearSession();
+    state = const AsyncData(
+      AuthState.unauthenticated(reason: UnauthReason.sessionEnded),
+    );
+  }
+
+  /// Signs out on the server (best effort) and always wipes the device,
+  /// even when offline (US2-5/6).
   Future<void> signOut() async {
     await _repo.logout();
     state = const AsyncData(

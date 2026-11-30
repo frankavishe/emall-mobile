@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/widgets/verify_email_banner.dart';
+
 /// One bottom-navigation destination of a shell.
 typedef ShellTab = ({IconData icon, IconData selectedIcon, String label});
 
@@ -19,7 +21,12 @@ class ShellScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: body,
+      body: Column(
+        children: [
+          const SafeArea(bottom: false, child: VerifyEmailBanner()),
+          Expanded(child: body),
+        ],
+      ),
       bottomNavigationBar: navigationBar,
     );
   }
