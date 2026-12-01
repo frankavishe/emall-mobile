@@ -344,13 +344,13 @@
 
 ### Tests for User Story 7
 
-- [ ] T069 [P] [US7] Write `test/features/profile/profile_repository_test.dart`: `PATCH auth/me` `{name, phone}`; `PUT auth/me/avatar` sends multipart field `avatar`; `DELETE auth/me/avatar`; a 400 `avatar` size error is surfaced.
-- [ ] T070 [P] [US7] Write `test/features/profile/account_screen_test.dart`: shows name, email, role label, verification status, and avatar or initials; vendors see the shops list with statuses; an empty name is rejected on edit.
+- [X] T069 [P] [US7] Write `test/features/profile/profile_repository_test.dart`: `PATCH auth/me` `{name, phone}`; `PUT auth/me/avatar` sends multipart field `avatar`; `DELETE auth/me/avatar`; a 400 `avatar` size error is surfaced.
+- [X] T070 [P] [US7] Write `test/features/profile/account_screen_test.dart`: shows name, email, role label, verification status, and avatar or initials; vendors see the shops list with statuses; an empty name is rejected on edit.
 
 ### Implementation for User Story 7
 
-- [ ] T071 [US7] Create `lib/features/profile/data/profile_repository.dart` (endpoints 7–9, multipart via `FormData`). After each call it updates the user in `authControllerProvider`.
-- [ ] T072 [US7] Create `lib/features/profile/presentation/account_screen.dart`:
+- [X] T071 [US7] Create `lib/features/profile/data/profile_repository.dart` (endpoints 7–9, multipart via `FormData`). After each call it updates the user in `authControllerProvider`.
+- [X] T072 [US7] Create `lib/features/profile/presentation/account_screen.dart`:
   - header with avatar (`CachedNetworkImage`, initials fallback), name and email
   - role and verification rows (link to verify)
   - vendor shops list
@@ -358,7 +358,7 @@
   - Edit profile and Sign out actions
 
   Use it as the Account tab in all three shells.
-- [ ] T073 [US7] Create `lib/features/profile/presentation/edit_profile_screen.dart` (name "trimmed, non-empty, ≤255" and optional phone, with fieldErrors) and `lib/features/profile/presentation/avatar_picker.dart`:
+- [X] T073 [US7] Create `lib/features/profile/presentation/edit_profile_screen.dart` (name "trimmed, non-empty, ≤255" and optional phone, with fieldErrors) and `lib/features/profile/presentation/avatar_picker.dart`:
   - a bottom sheet with Camera, Gallery and Remove options
   - `image_picker` with `maxWidth: 1024, imageQuality: 85`
   - on upload failure, keep the old photo and show an error with Retry

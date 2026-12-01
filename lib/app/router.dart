@@ -16,8 +16,9 @@ import '../features/auth/presentation/reset_password_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/auth/presentation/splash_screen.dart';
 import '../features/auth/presentation/verify_email_screen.dart';
+import '../features/profile/presentation/account_screen.dart';
+import '../features/profile/presentation/edit_profile_screen.dart';
 import '../features/vendor_status/presentation/vendor_home_screen.dart';
-import 'shells/account_tab_temp.dart';
 import 'shells/customer_shell.dart';
 import 'shells/placeholder_tab.dart';
 import 'shells/rider_shell.dart';
@@ -120,12 +121,32 @@ String? authRedirect({
 }
 
 /// Bridges Riverpod state changes to go_router's `refreshListenable`.
+///
+/// Only changes that can affect [authRedirect] trigger a refresh. A profile
+/// edit or email verification replaces the signed-in user too, and a
+/// refresh then would re-apply the location from before an in-flight
+/// `pop()`, leaving pushed screens like Edit profile stuck open.
 class _RouterRefresh extends ChangeNotifier {
   _RouterRefresh(Ref ref) {
-    ref.listen(authControllerProvider, (_, _) => notifyListeners());
+    ref.listen(
+      authControllerProvider.select((s) => routeKeyOf(s.value)),
+      (_, _) => notifyListeners(),
+    );
     ref.listen(appModeProvider, (_, _) => notifyListeners());
   }
 }
+
+/// The parts of [auth] that [authRedirect] reads. For a signed-in user that
+/// is who they are and which shell they belong in, not their name or photo.
+Object? routeKeyOf(AuthState? auth) => switch (auth) {
+      AuthAuthenticated(:final user) => (
+          user.id,
+          user.isRider,
+          user.isVendor,
+          user.isAdmin,
+        ),
+      _ => auth,
+    };
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _RouterRefresh(ref);
@@ -182,11 +203,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.adminBlocked,
         builder: (context, state) => const AdminBlockedScreen(),
       ),
-      for (final (path, title) in _placeholderRoutes)
-        GoRoute(
-          path: path,
-          builder: (context, state) => PlaceholderScreen(title: title),
-        ),
+      GoRoute(
+        path: Routes.accountEdit,
+        builder: (context, state) => const EditProfileScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) =>
             CustomerShell(navigationShell: shell),
@@ -198,14 +218,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           _tab(Routes.shopCart, const PlaceholderTab(title: 'Cart')),
           _tab(Routes.shopOrders, const PlaceholderTab(title: 'Orders')),
-          _tab(Routes.shopAccount, const TempAccountTab()),
+          _tab(Routes.shopAccount, const AccountScreen()),
         ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => VendorShell(navigationShell: shell),
         branches: [
           _tab(Routes.sellerHome, const VendorHomeScreen()),
-          _tab(Routes.sellerAccount, const TempAccountTab()),
+          _tab(Routes.sellerAccount, const AccountScreen()),
         ],
       ),
       StatefulShellRoute.indexedStack(
@@ -219,7 +239,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               icon: Icons.delivery_dining_outlined,
             ),
           ),
-          _tab(Routes.riderAccount, const TempAccountTab()),
+          _tab(Routes.riderAccount, const AccountScreen()),
         ],
       ),
     ],
@@ -234,27 +254,3 @@ final routerProvider = Provider<GoRouter>((ref) {
 StatefulShellBranch _tab(String path, Widget screen) => StatefulShellBranch(
       routes: [GoRoute(path: path, builder: (context, state) => screen)],
     );
-
-/// Routes whose screens arrive in a later story (US7).
-const _placeholderRoutes = [
-  (Routes.accountEdit, 'Edit profile'),
-];
-
-class PlaceholderScreen extends StatelessWidget {
-  const PlaceholderScreen({super.key, required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Text(
-          '$title\n(coming in a later task)',
-          textAlign: TextAlign.center,
-        ),
-      ),
-    );
-  }
-}

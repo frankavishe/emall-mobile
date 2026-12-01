@@ -142,6 +142,13 @@ class AuthController extends _$AuthController {
     }
   }
 
+  /// Replaces the signed-in user with a fresh copy from the server, e.g.
+  /// after a profile edit (US7). Ignored while signed out; mode is kept.
+  void updateUser(UserProfile user) {
+    if (state.value is! AuthAuthenticated) return;
+    state = AsyncData(AuthState.authenticated(user));
+  }
+
   /// Refetches `auth/me` so the router re-evaluates roles. A 401 ends the
   /// session through the auth interceptor.
   Future<void> refreshUser() async {

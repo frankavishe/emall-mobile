@@ -54,14 +54,15 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     super.dispose();
   }
 
-  void _leave() {
-    if (context.canPop()) {
-      context.pop();
+  void _leave([GoRouter? router]) {
+    final r = router ?? GoRouter.of(context);
+    if (r.canPop()) {
+      r.pop();
       return;
     }
     final auth = ref.read(authControllerProvider).value;
     if (auth is AuthAuthenticated) {
-      context.go(homeFor(auth.user, ref.read(appModeProvider)));
+      r.go(homeFor(auth.user, ref.read(appModeProvider)));
     }
   }
 
@@ -69,7 +70,10 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     FocusScope.of(context).unfocus();
     setState(() => _error = null);
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    // Captured before the await: verifying updates the signed-in user, the
+    // router refreshes and this screen may be rebuilt.
     final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
     try {
       await ref
           .read(authControllerProvider.notifier)
@@ -81,7 +85,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     messenger.showSnackBar(
       const SnackBar(content: Text(VerifyEmailScreen.successMessage)),
     );
-    if (mounted) _leave();
+    _leave(router);
   }
 
   Future<void> _resend() async {
