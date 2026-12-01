@@ -376,7 +376,7 @@
   - text scale 1.3 without overflow
   - contrast checked in both themes
 - [X] T075 [P] Map 429 throttling to the friendly message on every auth form (FR-036), and handle the blocked-account 403 on sign-in. Verify in `lib/core/network/api_exception.dart` usages.
-- [ ] T076 Write `integration_test/auth_flow_test.dart` against the local dev backend. It registers a customer with a unique email, signs out, signs in, restarts the app via a fresh `ProviderScope` while keeping the stored token, and expects the home screen.
+- [X] T076 Write `integration_test/auth_flow_test.dart` against the local dev backend. It registers a customer with a unique email, signs out, signs in, restarts the app via a fresh `ProviderScope` while keeping the stored token, and expects the home screen.
 - [ ] T077 Run the log audit (quickstart V20): `adb logcat` during the full flow shows no passwords, codes or tokens. Fix any leak.
 - [ ] T078 Run the full quickstart.md validation (V1–V21), `flutter analyze` and `flutter test`, and measure:
   - **SC-001**: time the cold start to home for V6 on a `--profile` build. It must be 3 s or less.

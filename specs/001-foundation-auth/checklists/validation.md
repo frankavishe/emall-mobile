@@ -2,7 +2,7 @@
 
 Scenarios are from `quickstart.md`. Mark each row **Pass**, **Fail** (with notes) or **Pending**.
 
-**Environment:** fill in the emulator image and API level, the backend commit (`emall` `feature/mobile-token-auth` @ `1c3b412`), and the date.
+**Environment:** emulator `Pixel_API35` (Android 15, emulator-5554); backend `emall` `feature/mobile-token-auth` @ `1c3b412` on Postgres (Docker); run on 2026-12-01.
 
 ## Automated checks
 
@@ -10,7 +10,7 @@ Scenarios are from `quickstart.md`. Mark each row **Pass**, **Fail** (with notes
 |---|---|---|
 | `flutter analyze` | Pass | No issues (2026-12-01) |
 | `flutter test` | Pass | Unit + widget tests, including `test/app/accessibility_test.dart` (light/dark, 1.3× text) |
-| `integration_test/auth_flow_test.dart` | Pending | Needs an emulator and the local backend |
+| `integration_test/auth_flow_test.dart` | Pass | register → sign out → sign in → fresh ProviderScope restores via `auth/refresh` → home (19 s) |
 | Static log audit (T077) | Pass | All logging goes through the dev-only `RedactingLogInterceptor`, which masks password/new_password/code/access/refresh/phone/msisdn, the Authorization/Cookie headers and multipart bodies. There are no other `print`/`debugPrint` calls in `lib/`. |
 
 ## Manual scenarios (emulator)
@@ -36,7 +36,7 @@ Scenarios are from `quickstart.md`. Mark each row **Pass**, **Fail** (with notes
 | V17 | Airplane mode → offline banner, Retry, recovery | Pending | |
 | V18 | Six rapid failed logins → "Too many attempts…" | Pending | Widget-tested on every auth form (T075) |
 | V19 | Vendor mode switch Shop ↔ Seller | Pending | |
-| V20 | `adb logcat` during V1–V16 shows no passwords, codes or tokens | Pending | Static audit passed; confirm at runtime |
+| V20 | `adb logcat` during V1–V16 shows no passwords, codes or tokens | Partial pass | Logcat during the integration flow (register, login, refresh, me, logout; 3,161 lines): 0 JWTs, 0 Bearer values, test password absent; access/refresh/password/phone logged as `***`. Verify/reset code and avatar flows not yet exercised on device (redaction of `code` is covered by `test/core/redaction_test.dart`). |
 | V21 | Backgrounding mid-form keeps the typed text | Pending | |
 
 ## Success criteria
