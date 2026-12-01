@@ -98,6 +98,37 @@ void main() {
     expect(find.text('Invalid email or password.'), findsOneWidget);
   });
 
+  testWidgets('a blocked-account 403 shows the server detail (T075)',
+      (tester) async {
+    const blocked = 'This account has been blocked. Contact support.';
+    await pump(tester);
+    fake.next = () async => throw const ApiException(
+          kind: ApiErrorKind.forbidden,
+          statusCode: 403,
+          message: blocked,
+        );
+    await tester.enterText(field('Email'), 'ama@example.com');
+    await tester.enterText(field('Password'), 'pw');
+    await tester.tap(signInButton());
+    await tester.pumpAndSettle();
+    expect(find.text(blocked), findsOneWidget);
+    expect(find.text('Invalid email or password.'), findsNothing);
+  });
+
+  testWidgets('a 429 shows the throttled message (FR-036)', (tester) async {
+    await pump(tester);
+    fake.next = () async => throw const ApiException(
+          kind: ApiErrorKind.throttled,
+          statusCode: 429,
+          message: ApiException.throttledMessage,
+        );
+    await tester.enterText(field('Email'), 'ama@example.com');
+    await tester.enterText(field('Password'), 'pw');
+    await tester.tap(signInButton());
+    await tester.pumpAndSettle();
+    expect(find.text(ApiException.throttledMessage), findsOneWidget);
+  });
+
   testWidgets('the button shows loading and blocks double taps',
       (tester) async {
     await pump(tester);

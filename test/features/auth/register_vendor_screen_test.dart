@@ -148,6 +148,17 @@ void main() {
     expect(find.byKey(const Key('registerError')), findsNothing);
   });
 
+  testWidgets('a 429 shows the throttled message (FR-036)', (tester) async {
+    await pump(tester);
+    fake.error = const ApiException(
+      kind: ApiErrorKind.throttled,
+      statusCode: 429,
+      message: ApiException.throttledMessage,
+    );
+    await fill(tester);
+    expect(find.text(ApiException.throttledMessage), findsOneWidget);
+  });
+
   testWidgets('a 200 upgrade says the shop was added', (tester) async {
     await pump(tester);
     fake.wasUpgrade = true;

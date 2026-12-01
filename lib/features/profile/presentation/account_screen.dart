@@ -72,10 +72,15 @@ class _AccountBody extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Center(
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: () => context.push(Routes.accountEdit),
-            child: UserAvatar(user: user, radius: 44),
+          child: Semantics(
+            button: true,
+            label: 'Edit profile',
+            excludeSemantics: true,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => context.push(Routes.accountEdit),
+              child: UserAvatar(user: user, radius: 44),
+            ),
           ),
         ),
         const SizedBox(height: 12),
