@@ -377,14 +377,14 @@
   - contrast checked in both themes
 - [X] T075 [P] Map 429 throttling to the friendly message on every auth form (FR-036), and handle the blocked-account 403 on sign-in. Verify in `lib/core/network/api_exception.dart` usages.
 - [X] T076 Write `integration_test/auth_flow_test.dart` against the local dev backend. It registers a customer with a unique email, signs out, signs in, restarts the app via a fresh `ProviderScope` while keeping the stored token, and expects the home screen.
-- [ ] T077 Run the log audit (quickstart V20): `adb logcat` during the full flow shows no passwords, codes or tokens. Fix any leak.
+- [X] T077 Run the log audit (quickstart V20): `adb logcat` during the full flow shows no passwords, codes or tokens. Fix any leak.
 - [ ] T078 Run the full quickstart.md validation (V1–V21), `flutter analyze` and `flutter test`, and measure:
   - **SC-001**: time the cold start to home for V6 on a `--profile` build. It must be 3 s or less.
   - **SC-003**: a 1-hour session with backend `ACCESS_TOKEN_LIFETIME_MINUTES=1` must have zero unexpected sign-outs.
 
   Record all results in `specs/001-foundation-auth/checklists/validation.md`.
 - [X] T079 [P] Update `README.md` with setup, the `--dart-define` environments, the backend prerequisites (spec 009) and the test commands.
-- [ ] T080 Commit the mobile repo (branch `001-foundation-auth`) and the backend changes (branch `009-mobile-token-auth` in emall), with the attribution trailer.
+- [ ] T080 Commit the mobile repo (branch `001-foundation-auth`) and the backend changes (branch `feature/mobile-token-auth` in emall, already pushed at `1c3b412`), with the attribution trailer.
 
 ---
 

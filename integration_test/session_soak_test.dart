@@ -65,7 +65,8 @@ void main() {
       checks++;
       expect(signInButton, findsNothing,
           reason: 'signed out after $checks checks');
-      expect(find.text('Home'), findsOneWidget);
+      // Page title plus the bottom-nav label.
+      expect(find.text('Home'), findsWidgets);
       debugPrint('SOAK check $checks ok');
     }
   }, timeout: const Timeout(Duration(minutes: _minutes + 10)));
