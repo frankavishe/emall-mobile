@@ -36,13 +36,16 @@ void main() {
     await waitFor(tester, customerHome());
 
     // Sign out, then sign in again.
-    await signOut(tester);
+    await signOutToSignIn(tester);
     await signIn(tester, email, password);
     await waitFor(tester, customerHome());
 
     // Restart: the stored refresh token restores the session.
     await launch(tester);
     await waitFor(tester, customerHome());
-    expect(signInButton, findsNothing);
+    // A guest also lands on Home (002); the Account tab tells them apart.
+    await tester.tap(find.text('Account').last);
+    await scrollTo(tester, find.text('Sign out'));
+    expect(guestAccountPrompt, findsNothing);
   });
 }

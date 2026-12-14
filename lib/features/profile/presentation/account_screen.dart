@@ -189,6 +189,9 @@ class _AccountBody extends ConsumerWidget {
             );
             if (confirmed) {
               await ref.read(authControllerProvider.notifier).signOut();
+              // A guest stays on the public Account tab, so land on Home
+              // explicitly (002 navigation, phase-001 V8).
+              if (context.mounted) context.go(Routes.shopHome);
             }
           },
         ),

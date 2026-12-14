@@ -62,3 +62,23 @@ Dio apiClient(Ref ref) {
   ref.onDispose(dio.close);
   return dio;
 }
+
+/// The client for the public catalog (002 research R1): the same options and
+/// interceptors as [apiClient] but **no** auth interceptor. It never sends a
+/// token, so an expired session can't fail or end a browse; a 401 is just an
+/// error. Retry -> Connectivity -> (dev) Log.
+@Riverpod(keepAlive: true)
+Dio publicApiClient(Ref ref) {
+  final dio = Dio(apiBaseOptions());
+  final offline = ref.read(isOfflineProvider.notifier);
+  dio.interceptors.addAll([
+    RetryInterceptor(dio: dio),
+    ConnectivityInterceptor(
+      onOffline: offline.markOffline,
+      onOnline: offline.markOnline,
+    ),
+    if (Env.isDev) RedactingLogInterceptor(),
+  ]);
+  ref.onDispose(dio.close);
+  return dio;
+}

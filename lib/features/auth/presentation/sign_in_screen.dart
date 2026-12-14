@@ -21,7 +21,9 @@ String? validateEmail(String? value) {
 }
 
 /// Email + password sign-in (US1). `reason` and `email` come from the query
-/// string set by the router redirect.
+/// string set by the router redirect. A `from` query parameter (set by the
+/// guest sign-in prompt) is read by the router, which returns there after a
+/// successful sign-in (002 navigation rule 4).
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key, this.reason, this.email});
 
@@ -31,6 +33,7 @@ class SignInScreen extends ConsumerStatefulWidget {
   static const sessionEndedMessage =
       'Your session has ended. Please sign in again.';
   static const passwordResetMessage = 'Password updated. Please sign in again.';
+  static const browseAsGuestLabel = 'Browse without signing in';
 
   @override
   ConsumerState<SignInScreen> createState() => _SignInScreenState();
@@ -158,6 +161,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                             child: const Text('Create account'),
                           ),
                         ],
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          ref
+                              .read(authControllerProvider.notifier)
+                              .continueAsGuest();
+                          context.go(Routes.shopHome);
+                        },
+                        child: const Text(SignInScreen.browseAsGuestLabel),
                       ),
                     ],
                   ),

@@ -185,6 +185,15 @@ class AuthController extends _$AuthController {
   /// "Back to sign in" from the admin-blocked screen.
   void backToSignIn() => state = const AsyncData(AuthState.unauthenticated());
 
+  /// "Browse without signing in" (002 navigation rule 3): drops the
+  /// session-ended or password-reset reason so the guest rules apply.
+  /// Ignored while signed in.
+  void continueAsGuest() {
+    final current = state.value;
+    if (current is AuthAuthenticated) return;
+    state = const AsyncData(AuthState.unauthenticated());
+  }
+
   /// Admins are blocked (server logout + wipe); vendors start in Seller mode.
   Future<AuthState> _signedIn(UserProfile user, {bool resetMode = true}) async {
     if (user.isAdmin) {

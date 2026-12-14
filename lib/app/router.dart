@@ -22,6 +22,7 @@ import '../features/vendor_status/presentation/vendor_home_screen.dart';
 import 'shells/customer_shell.dart';
 import 'shells/placeholder_tab.dart';
 import 'shells/rider_shell.dart';
+import 'shells/sign_in_prompt.dart';
 import 'shells/vendor_shell.dart';
 
 /// Route paths (contracts/navigation.md).
@@ -47,6 +48,18 @@ abstract final class Routes {
   static const riderHome = '/rider/home';
   static const riderAccount = '/rider/account';
 
+  // Catalog (002 contracts/navigation.md): top-level, pushed above the shell.
+  static const search = '/search';
+  static const shops = '/shops';
+  static String productPath(int id) => '/products/$id';
+  static String productImagesPath(int id, {int index = 0}) =>
+      '/products/$id/images?i=$index';
+  static String shopPath(int id) => '/shops/$id';
+  static String categoryPath(String slug, {String? name}) => Uri(
+        path: '/categories/$slug',
+        queryParameters: name == null ? null : {'name': name},
+      ).toString();
+
   /// Routes a signed-out user may visit.
   static const publicAuth = {
     signIn,
@@ -55,6 +68,15 @@ abstract final class Routes {
     registerVendor,
     forgotPassword,
     resetPassword,
+  };
+
+  /// The customer shell's tabs, which guests may also open.
+  static const shopTabs = {
+    shopHome,
+    shopCategories,
+    shopCart,
+    shopOrders,
+    shopAccount,
   };
 }
 
@@ -68,6 +90,38 @@ String homeFor(UserProfile user, AppMode mode) {
 bool _under(String path, String prefix) =>
     path == prefix || path.startsWith('$prefix/');
 
+/// `/categories/*`, `/search`, `/products/*`, `/shops` and `/shops/*`.
+bool _isCatalogDetail(String path) =>
+    path.startsWith('/categories/') ||
+    path == Routes.search ||
+    path.startsWith('/products/') ||
+    _under(path, Routes.shops);
+
+/// The public catalog routes (navigation.md `Routes.publicCatalog`), which a
+/// guest may visit.
+bool isPublicCatalog(String path) =>
+    Routes.shopTabs.contains(path) || _isCatalogDetail(path);
+
+/// Whether [path] is a route a `from` parameter may point at.
+bool _isKnownTarget(String path) =>
+    isPublicCatalog(path) ||
+    _under(path, '/seller') ||
+    _under(path, '/rider') ||
+    path == Routes.verifyEmail ||
+    path == Routes.accountEdit;
+
+/// A `from` value made safe: a relative path (starting with `/`, not `//`)
+/// to a known route, or null. Anything else is dropped.
+String? safeFrom(String? raw) {
+  if (raw == null || !raw.startsWith('/') || raw.startsWith('//')) {
+    return null;
+  }
+  final uri = Uri.tryParse(raw);
+  if (uri == null || uri.hasScheme || uri.hasAuthority) return null;
+  if (!_isKnownTarget(uri.path)) return null;
+  return uri.toString();
+}
+
 /// Whether a signed-in [user] in [mode] may stay on [path] (rule 5).
 bool _fits(String path, UserProfile user, AppMode mode) {
   if (path == Routes.verifyEmail || path == Routes.accountEdit) return true;
@@ -75,47 +129,70 @@ bool _fits(String path, UserProfile user, AppMode mode) {
   if (_under(path, '/seller')) {
     return !user.isRider && user.isVendor && mode == AppMode.seller;
   }
-  if (_under(path, '/shop')) {
+  if (_under(path, '/shop') || _isCatalogDetail(path)) {
     return !user.isRider && (!user.isVendor || mode == AppMode.shopper);
   }
   return false;
 }
 
-/// The navigation guard from contracts/navigation.md, as a pure function.
-/// Returns the location to redirect to, or null to stay on [location].
-/// Guards are UX only; the server enforces every permission.
+/// The navigation guard from contracts/navigation.md (002 version), as a
+/// pure function. Returns the location to redirect to, or null to stay on
+/// [location]. Guards are UX only; the server enforces every permission.
 String? authRedirect({
   required AuthState auth,
   required AppMode mode,
   required Uri location,
 }) {
   final path = location.path;
+  final from = safeFrom(location.queryParameters['from']);
   String? goTo(String target) => target == path ? null : target;
 
   switch (auth) {
-    // Rule 1
+    // Rule 1: the splash keeps where the user was going in `from`.
     case AuthUnknown() || AuthOfflineRestore():
-      return goTo(Routes.splash);
+      if (path == Routes.splash) return null;
+      final carry = safeFrom(location.toString());
+      return Uri(
+        path: Routes.splash,
+        queryParameters: carry == null ? null : {'from': carry},
+      ).toString();
     // Rule 2
     case AuthAdminBlocked():
       return goTo(Routes.adminBlocked);
-    // Rule 3
+    // Rule 3: guests browse the catalog.
     case AuthUnauthenticated(:final reason, :final prefillEmail):
+      // 3.1
       if (Routes.publicAuth.contains(path)) return null;
-      final query = <String, String>{
-        if (reason == UnauthReason.sessionEnded ||
-            reason == UnauthReason.passwordReset)
-          'reason': reason.name,
-        if (prefillEmail != null && prefillEmail.isNotEmpty)
-          'email': prefillEmail,
-      };
-      return Uri(
-        path: Routes.signIn,
-        queryParameters: query.isEmpty ? null : query,
-      ).toString();
+      // 3.2: an ended session still explains itself on Sign in.
+      if (reason == UnauthReason.sessionEnded ||
+          reason == UnauthReason.passwordReset) {
+        return Uri(
+          path: Routes.signIn,
+          queryParameters: {
+            'reason': reason.name,
+            if (prefillEmail != null && prefillEmail.isNotEmpty)
+              'email': prefillEmail,
+          },
+        ).toString();
+      }
+      // 3.3
+      if (isPublicCatalog(path)) return null;
+      // 3.4
+      if (path == Routes.splash &&
+          from != null &&
+          isPublicCatalog(Uri.parse(from).path)) {
+        return from;
+      }
+      // 3.5
+      return goTo(Routes.shopHome);
     // Rules 4 and 5
     case AuthAuthenticated(:final user):
       if (_fits(path, user, mode)) return null;
+      // Rule 4: back to `from` after signing in, if it fits.
+      final onEntry = path == Routes.splash || Routes.publicAuth.contains(path);
+      if (onEntry && from != null && _fits(Uri.parse(from).path, user, mode)) {
+        return from;
+      }
       return goTo(homeFor(user, mode));
   }
 }
@@ -216,9 +293,42 @@ final routerProvider = Provider<GoRouter>((ref) {
             Routes.shopCategories,
             const PlaceholderTab(title: 'Categories'),
           ),
-          _tab(Routes.shopCart, const PlaceholderTab(title: 'Cart')),
-          _tab(Routes.shopOrders, const PlaceholderTab(title: 'Orders')),
-          _tab(Routes.shopAccount, const AccountScreen()),
+          _tab(
+            Routes.shopCart,
+            GuestAware(
+              signedIn: (_) => const PlaceholderTab(title: 'Cart'),
+              guest: (_) => const SignInPrompt(
+                icon: Icons.shopping_cart_outlined,
+                title: 'Cart',
+                message: 'Sign in to use your cart',
+                fromPath: Routes.shopCart,
+              ),
+            ),
+          ),
+          _tab(
+            Routes.shopOrders,
+            GuestAware(
+              signedIn: (_) => const PlaceholderTab(title: 'Orders'),
+              guest: (_) => const SignInPrompt(
+                icon: Icons.receipt_long_outlined,
+                title: 'Orders',
+                message: 'Sign in to see your orders',
+                fromPath: Routes.shopOrders,
+              ),
+            ),
+          ),
+          _tab(
+            Routes.shopAccount,
+            GuestAware(
+              signedIn: (_) => const AccountScreen(),
+              guest: (_) => const SignInPrompt(
+                icon: Icons.person_outline,
+                title: 'Account',
+                message: 'Sign in or create an account',
+                fromPath: Routes.shopAccount,
+              ),
+            ),
+          ),
         ],
       ),
       StatefulShellRoute.indexedStack(

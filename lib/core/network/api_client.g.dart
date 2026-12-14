@@ -194,3 +194,57 @@ final class ApiClientProvider extends $FunctionalProvider<Dio, Dio, Dio>
 }
 
 String _$apiClientHash() => r'6ec987fab9dfc9d198bbb08485c52c991cb4ea35';
+
+/// The client for the public catalog (002 research R1): the same options and
+/// interceptors as [apiClient] but **no** auth interceptor. It never sends a
+/// token, so an expired session can't fail or end a browse; a 401 is just an
+/// error. Retry -> Connectivity -> (dev) Log.
+
+@ProviderFor(publicApiClient)
+final publicApiClientProvider = PublicApiClientProvider._();
+
+/// The client for the public catalog (002 research R1): the same options and
+/// interceptors as [apiClient] but **no** auth interceptor. It never sends a
+/// token, so an expired session can't fail or end a browse; a 401 is just an
+/// error. Retry -> Connectivity -> (dev) Log.
+
+final class PublicApiClientProvider extends $FunctionalProvider<Dio, Dio, Dio>
+    with $Provider<Dio> {
+  /// The client for the public catalog (002 research R1): the same options and
+  /// interceptors as [apiClient] but **no** auth interceptor. It never sends a
+  /// token, so an expired session can't fail or end a browse; a 401 is just an
+  /// error. Retry -> Connectivity -> (dev) Log.
+  PublicApiClientProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'publicApiClientProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$publicApiClientHash();
+
+  @$internal
+  @override
+  $ProviderElement<Dio> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Dio create(Ref ref) {
+    return publicApiClient(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Dio value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Dio>(value),
+    );
+  }
+}
+
+String _$publicApiClientHash() => r'f944d36b4f66b82177c82ea4a32959dcb13a6451';

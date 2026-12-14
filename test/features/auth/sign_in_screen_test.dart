@@ -23,6 +23,11 @@ class FakeAuthController extends AuthController {
     calls.add((email, password));
     return next?.call() ?? Future.value();
   }
+
+  int guestCalls = 0;
+
+  @override
+  void continueAsGuest() => guestCalls++;
 }
 
 void main() {
@@ -48,6 +53,10 @@ void main() {
         GoRoute(
           path: Routes.register,
           builder: (_, _) => const Text('REGISTER PAGE'),
+        ),
+        GoRoute(
+          path: Routes.shopHome,
+          builder: (_, _) => const Text('HOME PAGE'),
         ),
       ],
     );
@@ -172,5 +181,22 @@ void main() {
     );
     expect(find.text(SignInScreen.sessionEndedMessage), findsOneWidget);
     expect(find.text('ama@example.com'), findsOneWidget);
+  });
+
+  testWidgets('"Browse without signing in" continues as a guest to Home',
+      (tester) async {
+    await pump(tester, location: '/sign-in?reason=sessionEnded');
+    final browse = find.text(SignInScreen.browseAsGuestLabel);
+    await tester.ensureVisible(browse);
+    await tester.tap(browse);
+    await tester.pumpAndSettle();
+    expect(fake.guestCalls, 1);
+    expect(find.text('HOME PAGE'), findsOneWidget);
+  });
+
+  testWidgets('a from parameter does not change the form', (tester) async {
+    await pump(tester, location: '/sign-in?from=/shop/orders');
+    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+    expect(find.text(SignInScreen.sessionEndedMessage), findsNothing);
   });
 }

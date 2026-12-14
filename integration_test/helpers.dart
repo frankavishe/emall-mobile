@@ -9,6 +9,18 @@ Finder field(String label) => find.widgetWithText(TextFormField, label);
 
 final Finder signInButton = find.widgetWithText(FilledButton, 'Sign in');
 
+/// Only the Sign in screen has this link (the guest prompt also has a
+/// "Sign in" button).
+final Finder signInScreen = find.text('Forgot password?');
+
+/// The guest Account tab's prompt (002).
+final Finder guestAccountPrompt = find.text('Sign in or create an account');
+
+/// The guest Home tab (002): a guest lands here after launch and sign-out.
+/// The title is "Home" while the tab is a placeholder; later phases keep the
+/// "Home" navigation label.
+final Finder guestHome = find.widgetWithText(AppBar, 'Home');
+
 /// Pumps until [finder] appears; network calls make pumpAndSettle unsafe.
 Future<void> waitFor(
   WidgetTester tester,
@@ -39,18 +51,31 @@ Future<void> launch(WidgetTester tester) async {
 }
 
 /// Launches and makes sure the app ends on the Sign in screen, signing out a
-/// session left over from a previous run.
+/// session left over from a previous run. Since 002 a guest lands on Home,
+/// so Sign in is opened through the Account tab's prompt.
 Future<void> launchSignedOut(WidgetTester tester) async {
   await launch(tester);
   final account = find.text('Account');
   final admin = find.text('Back to sign in');
-  await waitForAny(tester, [account, signInButton, admin]);
-  if (account.evaluate().isNotEmpty) {
-    await signOut(tester);
-  } else if (admin.evaluate().isNotEmpty) {
+  await waitForAny(tester, [account, signInScreen, admin]);
+  // A session-ended restore shows Sign in directly.
+  if (signInScreen.evaluate().isNotEmpty) return;
+  if (admin.evaluate().isNotEmpty) {
     await tester.tap(admin);
-    await waitFor(tester, signInButton);
+    await waitFor(tester, account);
   }
+  await tester.tap(account.last);
+  await waitForAny(tester, [guestAccountPrompt, find.text('Sign out')]);
+  if (guestAccountPrompt.evaluate().isEmpty) await signOut(tester);
+  await openSignInFromAccount(tester);
+}
+
+/// As a guest, opens Sign in from the Account tab's prompt.
+Future<void> openSignInFromAccount(WidgetTester tester) async {
+  await tester.tap(find.text('Account').last);
+  await waitFor(tester, guestAccountPrompt);
+  await tester.tap(signInButton);
+  await waitFor(tester, signInScreen);
 }
 
 /// Waits for [finder], scrolling the visible list down when it is built
@@ -93,12 +118,19 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
 }
 
-/// Signs out from the Account tab (present in all three shells).
+/// Signs out from the Account tab (present in all three shells). Since 002
+/// the user lands on the guest Home.
 Future<void> signOut(WidgetTester tester) async {
   await tester.tap(find.text('Account').last);
   await scrollTo(tester, find.text('Sign out'));
   await tapVisible(tester, find.text('Sign out').first);
   await waitFor(tester, find.text('Sign out?'));
   await tester.tap(find.text('Sign out').last);
-  await waitFor(tester, signInButton);
+  await waitFor(tester, guestHome);
+}
+
+/// Signs out, then opens Sign in from the guest Account tab.
+Future<void> signOutToSignIn(WidgetTester tester) async {
+  await signOut(tester);
+  await openSignInFromAccount(tester);
 }

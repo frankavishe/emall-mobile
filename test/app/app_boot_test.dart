@@ -14,11 +14,12 @@ void main() {
 
   setUp(() {
     repo = MockAuthRepository();
-    // No stored session: the splash restores straight to sign-in.
+    // No stored session: the splash restores to the guest Home (002).
     when(() => repo.restoreSession()).thenAnswer((_) async => null);
   });
 
-  testWidgets('boots to the sign-in screen', (tester) async {
+  testWidgets('boots a guest to Home, with Sign in on the Account tab',
+      (tester) async {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         authRepositoryProvider.overrideWithValue(repo),
@@ -29,8 +30,16 @@ void main() {
       child: const App(),
     ));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Home'), findsOneWidget);
+    expect(find.text('Account'), findsOneWidget);
     expect(find.textContaining("You're offline"), findsNothing);
+
+    await tester.tap(find.text('Account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in or create an account'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Forgot password?'), findsOneWidget);
   });
 
   testWidgets('shows the offline banner when connectivity is lost',

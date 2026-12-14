@@ -102,13 +102,16 @@ void main() {
     await waitFor(tester, find.text('Pending approval'));
   }
 
-  testWidgets('V1/V8: signed-out launch shows Sign in; storage is empty',
+  testWidgets('V1/V8: signed-out launch lands a guest on Home; storage is empty',
       (tester) async {
     await launchSignedOut(tester);
     expect(await TokenStore().readRefresh(), isNull);
     await launch(tester);
-    await waitFor(tester, signInButton);
-    expect(find.text('Home'), findsNothing);
+    // 002: a guest browses; Sign in is offered on the Account tab.
+    await waitFor(tester, guestHome);
+    expect(signInScreen, findsNothing);
+    await tester.tap(find.text('Account').last);
+    await waitFor(tester, guestAccountPrompt);
   });
 
   testWidgets('V4: wrong password shows the generic message', (tester) async {
@@ -252,13 +255,14 @@ void main() {
     await launchSignedOut(tester);
     await signIn(tester, _riderEmail, _seedPassword);
     await waitFor(tester, find.text('Deliveries'));
-    await signOut(tester);
+    await signOutToSignIn(tester);
 
     await signIn(tester, _adminEmail, _seedPassword);
     await waitFor(tester,
         find.text('Administration is available on the MangiMall website'));
+    // The admin session was wiped, so a restart is a guest on Home (002).
     await launch(tester);
-    await waitFor(tester, signInButton);
+    await waitFor(tester, guestHome);
   }, skip: skipSeed != null);
 
   testWidgets('V18: rapid failed logins show the throttle message',

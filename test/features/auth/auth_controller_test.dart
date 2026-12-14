@@ -187,6 +187,25 @@ void main() {
     expect(current(), const AuthState.unauthenticated());
   });
 
+  group('continueAsGuest (002)', () {
+    test('drops the sessionEnded reason', () async {
+      when(() => repo.restoreSession())
+          .thenAnswer((_) async => userWith([UserRole.customer]));
+      await restored();
+      await controller().sessionEnded();
+      controller().continueAsGuest();
+      expect(current(), const AuthState.unauthenticated());
+    });
+
+    test('is ignored while signed in', () async {
+      when(() => repo.restoreSession())
+          .thenAnswer((_) async => userWith([UserRole.customer]));
+      await restored();
+      controller().continueAsGuest();
+      expect(current(), isA<AuthAuthenticated>());
+    });
+  });
+
   group('session end / sign out (US2)', () {
     setUp(() {
       when(() => repo.restoreSession())

@@ -19,16 +19,16 @@
 
 **Purpose**: dependencies, environment and platform configuration.
 
-- [ ] T001 Add `shared_preferences` and `share_plus` (latest stable) under `dependencies:` in `pubspec.yaml`, then run `flutter pub get`.
-- [ ] T002 [P] Create the folder skeleton `lib/features/catalog/{data/dto,domain,presentation/widgets}/`, `lib/core/format/`, `test/features/catalog/` and `tool/seed_images/` (each with a `.gitkeep` until real files land).
-- [ ] T003 [P] Write the dev seeding script `tool/seed_catalog.dart` (quickstart Prerequisites) using `package:dio` with **only** the existing APIs:
+- [X] T001 Add `shared_preferences` and `share_plus` (latest stable) under `dependencies:` in `pubspec.yaml`, then run `flutter pub get`.
+- [X] T002 [P] Create the folder skeleton `lib/features/catalog/{data/dto,domain,presentation/widgets}/`, `lib/core/format/`, `test/features/catalog/` and `tool/seed_images/` (each with a `.gitkeep` until real files land).
+- [X] T003 [P] Write the dev seeding script `tool/seed_catalog.dart` (quickstart Prerequisites) using `package:dio` with **only** the existing APIs:
   - admin login (`X-Client: mobile`)
   - register 2 vendors (one GOODS shop with `primary_color`/`accent_color` set, one without)
   - approve the shops via the admin shop endpoint (see `emall/backend/apps/vendors/urls.py`)
   - as each vendor, `POST vendor/products` (multipart, images from `tool/seed_images/`) and `POST vendor/products/<id>/publish`
   It must give at least 25 products across at least 2 top-level categories with children (create the categories through `admin/categories` if they're missing), prices from TZS 1,000 to TZS 500,000, at least 1 out of stock, at least 1 low stock, at least 1 with no images and at least 1 with 3 images. It is idempotent (skip by name), prints the ids, and takes the flags `--api`, `--admin` and `--admin-password`. Add a few small JPEGs to `tool/seed_images/`. Run it before the first story checkpoint.
-- [ ] T004 [P] Add `static String get webBaseUrl` to `lib/app/env.dart`. It reads `String.fromEnvironment('WEB_BASE_URL')` and defaults to `https://mangimall.com` in every environment, with no trailing slash (research R11).
-- [ ] T005 [P] Add a second `<intent-filter android:autoVerify="false">` to `MainActivity` in `android/app/src/main/AndroidManifest.xml` with:
+- [X] T004 [P] Add `static String get webBaseUrl` to `lib/app/env.dart`. It reads `String.fromEnvironment('WEB_BASE_URL')` and defaults to `https://mangimall.com` in every environment, with no trailing slash (research R11).
+- [X] T005 [P] Add a second `<intent-filter android:autoVerify="false">` to `MainActivity` in `android/app/src/main/AndroidManifest.xml` with:
   - action `android.intent.action.VIEW`
   - categories `DEFAULT` and `BROWSABLE`
   - `<data android:scheme="https"/>`
@@ -44,58 +44,58 @@
 **Purpose**: core helpers, the public client, models, data layer, paged lists, shared widgets and the guest-aware router. **No user story can start until this phase is complete.**
 
 ### Core helpers
-- [ ] T006 [P] Write `test/core/money_test.dart` for `formatTzs`:
+- [X] T006 [P] Write `test/core/money_test.dart` for `formatTzs`:
   - `"12500.00"` → `TZS 12,500`, `12500` → `TZS 12,500` and `"0.00"` → `TZS 0`
   - rounds half up: `"999.50"` → `TZS 1,000`, `"999.49"` → `TZS 999`
   - `"1234567.00"` → `TZS 1,234,567`
   - invalid or null → `TZS —`
-- [ ] T007 [P] Implement `formatTzs(Object? amount)` and `int? parseTzs(Object? amount)` in `lib/core/format/money.dart` (research R8). Use `num.tryParse`, round half up to whole shillings, and format with `NumberFormat('#,##0', 'en')`. T006 must pass.
-- [ ] T008 [P] Write `test/core/date_test.dart`: `formatEat(DateTime.utc(2026, 9, 20, 22, 30))` → `21 Sep 2026` (UTC+3 crosses midnight), and a local `DateTime` is converted to UTC first.
-- [ ] T009 [P] Implement `formatEat(DateTime t)` in `lib/core/format/date.dart` (research R8). Use `t.toUtc().add(const Duration(hours: 3))` and `DateFormat('d MMM yyyy', 'en')`, with no timezone package.
-- [ ] T010 [P] Write `test/core/color_test.dart`:
+- [X] T007 [P] Implement `formatTzs(Object? amount)` and `int? parseTzs(Object? amount)` in `lib/core/format/money.dart` (research R8). Use `num.tryParse`, round half up to whole shillings, and format with `NumberFormat('#,##0', 'en')`. T006 must pass.
+- [X] T008 [P] Write `test/core/date_test.dart`: `formatEat(DateTime.utc(2026, 9, 20, 22, 30))` → `21 Sep 2026` (UTC+3 crosses midnight), and a local `DateTime` is converted to UTC first.
+- [X] T009 [P] Implement `formatEat(DateTime t)` in `lib/core/format/date.dart` (research R8). Use `t.toUtc().add(const Duration(hours: 3))` and `DateFormat('d MMM yyyy', 'en')`, with no timezone package.
+- [X] T010 [P] Write `test/core/color_test.dart`:
   - `parseHexColor('#0f2a4a')` and `('0F2A4A')` → `Color(0xFF0F2A4A)`
   - `''`, `null`, `'#12345'` and `'red'` → null
   - `readableOn(navy)` → white, `readableOn(Color(0xFFFFF59D))` → black
-- [ ] T011 [P] Implement `Color? parseHexColor(String?)` and `Color readableOn(Color bg)` in `lib/core/format/color.dart`, using `ThemeData.estimateBrightnessForColor` (research R9). T010 must pass.
-- [ ] T012 [P] Write `test/core/skeleton_test.dart`: `SkeletonBox` renders a rounded box in `colorScheme.surfaceContainerHighest`, animates (pulses), and is static when `MediaQuery(disableAnimations: true)`. It is excluded from semantics.
-- [ ] T013 [P] Implement `SkeletonBox({width, height, radius = 12})` in `lib/core/widgets/skeleton.dart`, with a 1.2 s opacity pulse between 0.4 and 1.0 (research R7). T012 must pass.
+- [X] T011 [P] Implement `Color? parseHexColor(String?)` and `Color readableOn(Color bg)` in `lib/core/format/color.dart`, using `ThemeData.estimateBrightnessForColor` (research R9). T010 must pass.
+- [X] T012 [P] Write `test/core/skeleton_test.dart`: `SkeletonBox` renders a rounded box in `colorScheme.surfaceContainerHighest`, animates (pulses), and is static when `MediaQuery(disableAnimations: true)`. It is excluded from semantics.
+- [X] T013 [P] Implement `SkeletonBox({width, height, radius = 12})` in `lib/core/widgets/skeleton.dart`, with a 1.2 s opacity pulse between 0.4 and 1.0 (research R7). T012 must pass.
 
 ### Public client
-- [ ] T014 Write `test/core/public_api_client_test.dart`. Using `fake_adapter.dart` (`test/helpers/`):
+- [X] T014 Write `test/core/public_api_client_test.dart`. Using `fake_adapter.dart` (`test/helpers/`):
   - A request made through `publicApiClient`, while `accessTokenHolderProvider` holds a token, has **no** `Authorization` header and does have `X-Client: mobile`.
   - A `401` is returned as an error, with **no** call to `auth/refresh` and no `sessionEnded`.
   - A connection error marks `isOfflineProvider` offline.
-- [ ] T015 Add `@Riverpod(keepAlive: true) Dio publicApiClient(Ref ref)` to `lib/core/network/api_client.dart`. It uses `Dio(apiBaseOptions())` with the interceptors `RetryInterceptor(dio: dio)`, `ConnectivityInterceptor(...)` (the same `isOfflineProvider` wiring as `apiClient`) and, in dev, `RedactingLogInterceptor()`, with **no AuthInterceptor** (research R1). T014 must pass.
+- [X] T015 Add `@Riverpod(keepAlive: true) Dio publicApiClient(Ref ref)` to `lib/core/network/api_client.dart`. It uses `Dio(apiBaseOptions())` with the interceptors `RetryInterceptor(dio: dio)`, `ConnectivityInterceptor(...)` (the same `isOfflineProvider` wiring as `apiClient`) and, in dev, `RedactingLogInterceptor()`, with **no AuthInterceptor** (research R1). T014 must pass.
 
 ### Domain models (data-model.md)
-- [ ] T016 [P] Create freezed models:
+- [X] T016 [P] Create freezed models:
   - `lib/features/catalog/domain/category.dart`: `Category{slug, name, children: List<Category>}` and `CategoryRef{slug, name, parentSlug?}`.
   - `lib/features/catalog/domain/review.dart`: `Review{id, authorName, rating (1–5), comment?, createdAt (UTC)}`. "`comment` (an empty string maps to null)".
-- [ ] T017 [P] Create freezed models in `lib/features/catalog/domain/shop.dart`:
+- [X] T017 [P] Create freezed models in `lib/features/catalog/domain/shop.dart`:
   - `enum BusinessType {goods, services}` ("unknown values map to goods")
   - `ShopRef{id, name, businessType, logoUrl?, primaryColor: Color?, accentColor: Color?}`
   - `ShopProfile` (ShopRef fields + `description`)
   - `ShopSummary` (ShopProfile fields + `productCount`, `serviceCount`)
   - a derived `initials`, from the first letters of the first two words
-- [ ] T018 [P] Create freezed models:
+- [X] T018 [P] Create freezed models:
   - `lib/features/catalog/domain/product_summary.dart`: `ProductSummary{id, name, priceTzs:int, categorySlug?, inStock, stockQuantity, lowStock, shopName, shopLogoUrl?, thumbnailUrl?, averageRating: double?, reviewCount}`, with `StockBadge get stockBadge` = `outOfStock` when `!inStock`; `lowStock(stockQuantity)` when `lowStock`; otherwise `none`.
   - `lib/features/catalog/domain/product_detail.dart`: `ProductDetail{id, name, description, priceTzs, category: CategoryRef?, inStock, shop: ShopRef, images: List<ProductImage> (sorted by position), averageRating?, reviewCount, reviews}` and `ProductImage{id, url, position}`.
-- [ ] T019 [P] Write `test/features/catalog/product_query_test.dart`:
+- [X] T019 [P] Write `test/features/catalog/product_query_test.dart`:
   - `ProductQuery.validate(min, max)` returns `PriceRangeError.negative` for a negative value and `PriceRangeError.minAboveMax` for min > max, and null when either is null or min ≤ max.
   - `toQueryParameters(page: 2)` includes only non-null values (`q` trimmed, empty → omitted; `category`; `min_price`; `max_price`; `shop`) plus `page: 2, page_size: 20`.
   - Two equal queries are `==` (a family key).
   - `isFiltered` is true only for category, min or max.
-- [ ] T020 Implement freezed `ProductQuery{q?, categorySlug?, minPrice?, maxPrice?, shopId?}` and `PriceRangeError` in `lib/features/catalog/domain/product_query.dart`. Rule: "Whole shillings, ≥ 0. If both are set, `minPrice ≤ maxPrice` (FR-014)." T019 must pass.
-- [ ] T021 [P] Create `lib/features/catalog/domain/paged.dart` (`Paged<T>{items, nextPage: int?, total, loadingMore = false, moreError: Object?}`, `hasMore => nextPage != null`) and `lib/features/catalog/domain/catalog_failures.dart` (`class CatalogNotFound extends ApiException` with status 404, reusing `lib/core/network/api_exception.dart`).
+- [X] T020 Implement freezed `ProductQuery{q?, categorySlug?, minPrice?, maxPrice?, shopId?}` and `PriceRangeError` in `lib/features/catalog/domain/product_query.dart`. Rule: "Whole shillings, ≥ 0. If both are set, `minPrice ≤ maxPrice` (FR-014)." T019 must pass.
+- [X] T021 [P] Create `lib/features/catalog/domain/paged.dart` (`Paged<T>{items, nextPage: int?, total, loadingMore = false, moreError: Object?}`, `hasMore => nextPage != null`) and `lib/features/catalog/domain/catalog_failures.dart` (`class CatalogNotFound extends ApiException` with status 404, reusing `lib/core/network/api_exception.dart`).
 
 ### Data layer (contracts/catalog-api.md)
-- [ ] T022 Create the json_serializable DTOs in `lib/features/catalog/data/dto/catalog_dtos.dart`. They mirror the wire JSON exactly:
+- [X] T022 Create the json_serializable DTOs in `lib/features/catalog/data/dto/catalog_dtos.dart`. They mirror the wire JSON exactly:
   - `CategoryDto`, `ProductListItemDto`, `ProductDetailDto`, `ProductImageDto`, `ReviewDto`, `ShopDto` (+ `description?`, `product_count?`, `service_count?`), `CategoryRefDto`
   - `PageDto<T>{count, next, previous, results}`
   - `price` as a String. Nullable: `category`, `thumbnail_url`, `shop_logo_url`, `logo_url`, `average_rating`.
 
   Then run `build_runner`.
-- [ ] T023 Write `test/features/catalog/catalog_repository_test.dart` with http_mock_adapter. Use the JSON examples from contracts/catalog-api.md §1–6 as fixtures, and assert:
+- [X] T023 Write `test/features/catalog/catalog_repository_test.dart` with http_mock_adapter. Use the JSON examples from contracts/catalog-api.md §1–6 as fixtures, and assert:
   - `price "9500.00"` → `priceTzs 9500`
   - `stock_status` → `inStock`
   - `primary_color ""` → null and `"#0f2a4a"` → a `Color`
@@ -105,14 +105,14 @@
   - `404` on product, related or shop detail → throws `CatalogNotFound`
   - `500` → `ApiException`
   - the request paths are `catalog/products` etc. with no trailing slash and no `Authorization` header
-- [ ] T024 Implement `CatalogApi` in `lib/features/catalog/data/catalog_api.dart` (a riverpod provider on `publicApiClientProvider`) with:
+- [X] T024 Implement `CatalogApi` in `lib/features/catalog/data/catalog_api.dart` (a riverpod provider on `publicApiClientProvider`) with:
   - `categories()` → `GET catalog/categories?kind=PRODUCT`
   - `products(ProductQuery, {page, CancelToken?})`
   - `product(id)`, `related(id)`, `shops({q, page})`, `shop(id)`
-- [ ] T025 Implement `CatalogRepository` in `lib/features/catalog/data/catalog_repository.dart` (provider). It maps DTOs to domain types using `parseTzs` and `parseHexColor`, maps 404 → `CatalogNotFound` and other errors through `ApiException.from`, and never filters for visibility on the client (FR-002). T023 must pass.
+- [X] T025 Implement `CatalogRepository` in `lib/features/catalog/data/catalog_repository.dart` (provider). It maps DTOs to domain types using `parseTzs` and `parseHexColor`, maps 404 → `CatalogNotFound` and other errors through `ApiException.from`, and never filters for visibility on the client (FR-002). T023 must pass.
 
 ### Paged lists (research R3)
-- [ ] T026 Write `test/features/catalog/paged_products_notifier_test.dart` with a mocktail `CatalogRepository`:
+- [X] T026 Write `test/features/catalog/paged_products_notifier_test.dart` with a mocktail `CatalogRepository`:
   - the first page loads
   - `loadMore()` appends page 2
   - a second `loadMore()` while one is in flight is ignored (one call)
@@ -121,22 +121,22 @@
   - an error while loading more sets `moreError` and keeps the items, and `retryMore()` recovers
   - `refresh()` replaces the items from page 1 and keeps the old data visible while loading
   - different `ProductQuery` keys have independent state
-- [ ] T027 Implement the codegen `@riverpod class PagedProducts` (family by `ProductQuery`) in `lib/features/catalog/presentation/paged_products_notifier.dart`, with `build`, `loadMore`, `retryMore` and `refresh`, and `page_size` 20. T026 must pass.
-- [ ] T028 [P] Implement `@Riverpod(keepAlive: true) Future<List<Category>> categories(Ref)` in `lib/features/catalog/presentation/categories_provider.dart`. It is used by the Home chips (US1), the filter sheet (US3) and the Categories tab (US4).
+- [X] T027 Implement the codegen `@riverpod class PagedProducts` (family by `ProductQuery`) in `lib/features/catalog/presentation/paged_products_notifier.dart`, with `build`, `loadMore`, `retryMore` and `refresh`, and `page_size` 20. T026 must pass.
+- [X] T028 [P] Implement `@Riverpod(keepAlive: true) Future<List<Category>> categories(Ref)` in `lib/features/catalog/presentation/categories_provider.dart`. It is used by the Home chips (US1), the filter sheet (US3) and the Categories tab (US4).
 
 ### Shared widgets
-- [ ] T029 [P] Write `test/features/catalog/product_card_test.dart`:
+- [X] T029 [P] Write `test/features/catalog/product_card_test.dart`:
   - The card shows the name (max 2 lines, ellipsis), `TZS 12,500`, the shop name, and the rating with the count only when `reviewCount > 0`.
   - Badges: "Out of stock" when not in stock, "Only 3 left" for `lowStock(3)`, and no badge otherwise.
   - With a null `thumbnailUrl` it shows the brand placeholder.
   - It has a single semantics label like "USB-C Cable, TZS 9,500, Kofi's Electronics".
   - Tapping it calls `onTap`.
-- [ ] T030 [P] Implement the widgets in `lib/features/catalog/presentation/widgets/`:
+- [X] T030 [P] Implement the widgets in `lib/features/catalog/presentation/widgets/`:
   - `catalog_image.dart`: `CachedNetworkImage` with a brand placeholder for loading and errors (a navy-tint box with `Icons.shopping_bag_outlined`) and `memCacheWidth` from the layout width × devicePixelRatio (research R6)
   - `stock_badge.dart`
   - `rating_stars.dart`: shows the rating to 1 decimal place, labelled "Rated 4.5 out of 5"
-- [ ] T031 Implement `product_card.dart` and `product_card_skeleton.dart` (built from `SkeletonBox`) in `lib/features/catalog/presentation/widgets/`. T029 must pass.
-- [ ] T032 Write `test/features/catalog/product_grid_test.dart` with an overridden `pagedProductsProvider`:
+- [X] T031 Implement `product_card.dart` and `product_card_skeleton.dart` (built from `SkeletonBox`) in `lib/features/catalog/presentation/widgets/`. T029 must pass.
+- [X] T032 Write `test/features/catalog/product_grid_test.dart` with an overridden `pagedProductsProvider`:
   - it shows 6 skeleton cards while loading
   - scrolling within 600 px of the end calls `loadMore`
   - the end marker ("You've seen everything") appears when `!hasMore`
@@ -144,30 +144,30 @@
   - pull-to-refresh calls `refresh`
   - with empty items it shows the `empty` widget
   - a first-page error shows the `ApiException` message with Retry, and the offline message when offline
-- [ ] T033 Implement `ProductGrid({required ProductQuery query, Widget? header, Widget? empty})` in `lib/features/catalog/presentation/widgets/product_grid.dart`. It's a `RefreshIndicator` around a `CustomScrollView` with a 2-column `SliverGrid` (3 columns when the width is at least 600), the optional header sliver, the skeleton, empty and error states, and the load-more footer. Tapping a card does `context.push('/products/<id>')`. T032 must pass.
+- [X] T033 Implement `ProductGrid({required ProductQuery query, Widget? header, Widget? empty})` in `lib/features/catalog/presentation/widgets/product_grid.dart`. It's a `RefreshIndicator` around a `CustomScrollView` with a 2-column `SliverGrid` (3 columns when the width is at least 600), the optional header sliver, the skeleton, empty and error states, and the load-more footer. Tapping a card does `context.push('/products/<id>')`. T032 must pass.
 
 ### Guest-aware router (contracts/navigation.md)
-- [ ] T034 Extend `test/app/router_redirect_test.dart` with the full **truth table** from contracts/navigation.md. Every path class × {guest none/signedOut, guest sessionEnded/passwordReset, customer, vendor-shopper, vendor-seller, rider}, plus:
+- [X] T034 Extend `test/app/router_redirect_test.dart` with the full **truth table** from contracts/navigation.md. Every path class × {guest none/signedOut, guest sessionEnded/passwordReset, customer, vendor-shopper, vendor-seller, rider}, plus:
   - rule 1 `/splash?from=`
   - rule 4 `from` that fits or doesn't fit
   - the `from` sanitiser rejects `//evil.com`, `https://x` and unknown paths
   - the existing phase-001 cases updated for guest landing: an unauthenticated user on `/shop/home` now stays
-- [ ] T035 Implement the navigation changes in `lib/app/router.dart`:
+- [X] T035 Implement the navigation changes in `lib/app/router.dart`:
   - `Routes.search`, `Routes.shops`, `productPath(id)`, `shopPath(id)`, `categoryPath(slug)`
   - `Routes.publicCatalog` and a `_isPublicCatalog(path)` matcher
   - `safeFrom(String?)`
   - rule 1 `from`, rule 3 (3.1–3.5), rule 4 `from` and the rule 5 catalog fit in `_fits`
 
   `authRedirect` stays pure. T034 must pass.
-- [ ] T036 Add `void continueAsGuest()` to `AuthController` in `lib/features/auth/presentation/auth_controller.dart`. It sets `AuthState.unauthenticated()` (reason `none`), like `backToSignIn`. Add a "Browse without signing in" `TextButton` to `lib/features/auth/presentation/sign_in_screen.dart`, which calls it and then `context.go(Routes.shopHome)`. Make sign-in carry the `from` query parameter: the router reads it in rule 4. Extend `test/features/auth/sign_in_screen_test.dart` and `auth_controller_test.dart`.
-- [ ] T037 [P] Write `test/app/sign_in_prompt_test.dart`:
+- [X] T036 Add `void continueAsGuest()` to `AuthController` in `lib/features/auth/presentation/auth_controller.dart`. It sets `AuthState.unauthenticated()` (reason `none`), like `backToSignIn`. Add a "Browse without signing in" `TextButton` to `lib/features/auth/presentation/sign_in_screen.dart`, which calls it and then `context.go(Routes.shopHome)`. Make sign-in carry the `from` query parameter: the router reads it in rule 4. Extend `test/features/auth/sign_in_screen_test.dart` and `auth_controller_test.dart`.
+- [X] T037 [P] Write `test/app/sign_in_prompt_test.dart`:
   - `SignInPrompt` for orders shows "Sign in to see your orders"
   - "Sign in" calls `context.push('/sign-in?from=/shop/orders')`
   - "Create account" pushes `/register`
   - The router's guest Cart, Orders and Account tabs render `SignInPrompt`; for a signed-in user they render the placeholder or `AccountScreen`
-- [ ] T038 Implement `SignInPrompt({required IconData icon, required String title, required String message, required String fromPath})` in `lib/app/shells/sign_in_prompt.dart`, using `PrimaryButton` from `lib/core/widgets/`. T037's widget part must pass.
-- [ ] T039 Wire the guest-aware tabs in `lib/app/router.dart`: `/shop/cart` and `/shop/orders` → `SignInPrompt` for a guest and the existing `PlaceholderTab` when signed in; `/shop/account` → `SignInPrompt` for a guest and `AccountScreen` when signed in. Read the auth state through a small `GuestAware` builder widget. Make sure `VerifyEmailBanner` is never shown to guests (`lib/app/shells/shell_scaffold.dart`). T037 must fully pass. This gives a guest a way to reach Sign in (Account tab) before US1, which T040 relies on.
-- [ ] T040 Update the phase-001 tests and helpers for the guest landing:
+- [X] T038 Implement `SignInPrompt({required IconData icon, required String title, required String message, required String fromPath})` in `lib/app/shells/sign_in_prompt.dart`, using `PrimaryButton` from `lib/core/widgets/`. T037's widget part must pass.
+- [X] T039 Wire the guest-aware tabs in `lib/app/router.dart`: `/shop/cart` and `/shop/orders` → `SignInPrompt` for a guest and the existing `PlaceholderTab` when signed in; `/shop/account` → `SignInPrompt` for a guest and `AccountScreen` when signed in. Read the auth state through a small `GuestAware` builder widget. Make sure `VerifyEmailBanner` is never shown to guests (`lib/app/shells/shell_scaffold.dart`). T037 must fully pass. This gives a guest a way to reach Sign in (Account tab) before US1, which T040 relies on.
+- [X] T040 Update the phase-001 tests and helpers for the guest landing:
   - `integration_test/helpers.dart`: `launchSignedOut` now waits for Home and then opens Sign in through the Account tab's `SignInPrompt`; `signOut` expects Home.
   - `integration_test/auth_scenarios_test.dart` (V1/V8 expectations: Home as a guest)
   - `integration_test/auth_flow_test.dart`
