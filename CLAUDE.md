@@ -31,14 +31,9 @@ Riverpod (codegen), go_router, dio, freezed/json_serializable, flutter_secure_st
 | 008 | notifications, polish and release |
 
 ## Current feature
-`specs/001-foundation-auth`. Read these before working on it:
-- `plan.md`
-- `research.md`
-- `data-model.md`
-- `contracts/`
-- `quickstart.md`
+`specs/002-catalog` (spec, clarify, plan and tasks done; next: `/speckit-analyze`, then `/speckit-implement` one phase at a time). Read `plan.md`, `research.md`, `data-model.md`, `contracts/` (`catalog-api.md`, `navigation.md`) and `quickstart.md`. New dependencies: `shared_preferences` and `share_plus`. Phase 001 is done apart from SC-001 (needs a physical device) and the full SC-003 soak; see `specs/001-foundation-auth/checklists/validation.md`.
 
-Phase 001 depends on backend spec `emall/specs/009-mobile-token-auth` (see `contracts/mobile-token-mode.md`).
+Phase 002 lets guests browse: with no session the app opens on the catalog, not Sign in (navigation rule 3 changes; see `specs/002-catalog/contracts/navigation.md`). Catalog calls use `publicApiClient`, which has no auth interceptor. The catalog API (`/api/catalog/*`) is public. Its contracts are `emall/specs/002-product-catalog`, `006-homepage-navigation` and `005-product-feedback`, but the serializers in `emall/backend/apps/catalog/serializers.py` are the truth (they have more fields, plus `shops` and `related` endpoints).
 
 Vendors are stored as role CUSTOMER with `roles` set to `[CUSTOMER, VENDOR]`. Route on `roles`, not on `role`.
 
