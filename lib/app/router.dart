@@ -16,6 +16,8 @@ import '../features/auth/presentation/reset_password_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/auth/presentation/splash_screen.dart';
 import '../features/auth/presentation/verify_email_screen.dart';
+import '../features/catalog/presentation/category_products_screen.dart';
+import '../features/catalog/presentation/home_screen.dart';
 import '../features/profile/presentation/account_screen.dart';
 import '../features/profile/presentation/edit_profile_screen.dart';
 import '../features/vendor_status/presentation/vendor_home_screen.dart';
@@ -284,11 +286,37 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.accountEdit,
         builder: (context, state) => const EditProfileScreen(),
       ),
+      // Catalog pages, top level above the shells (002 navigation.md).
+      GoRoute(
+        path: '/categories/:slug',
+        builder: (context, state) => CategoryProductsScreen(
+          slug: state.pathParameters['slug']!,
+          name: state.uri.queryParameters['name'],
+        ),
+      ),
+      // Stubs so Home's search and Shops entries don't dead-end before
+      // US3 (T061) and US5 (T073) replace them.
+      GoRoute(
+        path: Routes.search,
+        builder: (context, state) => const PlaceholderTab(
+          title: 'Search',
+          message: 'Search arrives in a later update',
+          icon: Icons.search,
+        ),
+      ),
+      GoRoute(
+        path: Routes.shops,
+        builder: (context, state) => const PlaceholderTab(
+          title: 'Shops',
+          message: 'Shops arrive in a later update',
+          icon: Icons.storefront_outlined,
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) =>
             CustomerShell(navigationShell: shell),
         branches: [
-          _tab(Routes.shopHome, const PlaceholderTab(title: 'Home')),
+          _tab(Routes.shopHome, const HomeScreen()),
           _tab(
             Routes.shopCategories,
             const PlaceholderTab(title: 'Categories'),

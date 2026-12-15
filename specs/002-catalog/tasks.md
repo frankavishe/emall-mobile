@@ -187,21 +187,21 @@
 **Independent Test**: as a guest and as a customer against seeded data, scroll Home to the end with no duplicates, check prices and badges, pull to refresh, go offline and Retry, then Orders → Sign in → back on Orders (quickstart C1–C7).
 
 ### Tests for User Story 1
-- [ ] T041 [P] [US1] Write `test/features/catalog/home_screen_test.dart`:
+- [X] T041 [P] [US1] Write `test/features/catalog/home_screen_test.dart`:
   - the AppBar has a search field (tapping it pushes `/search`) and a "Shops" action with a tooltip
   - a guest sees a "Sign in" text button and a customer does not
   - category chips come from `categoriesProvider` (top-level only)
   - the grid renders the products, the empty state ("No products yet. Check back soon."), the offline state, and a card badge "Only 3 left"
 
 ### Implementation for User Story 1
-- [ ] T042 [US1] Implement `HomeScreen` in `lib/features/catalog/presentation/home_screen.dart`:
+- [X] T042 [US1] Implement `HomeScreen` in `lib/features/catalog/presentation/home_screen.dart`:
   - a `SliverAppBar` with the brand logo, a read-only search field (→ `/search`), a Shops `IconButton` (→ `/shops`, tooltip "Shops") and the guest "Sign in" button (→ `/sign-in?from=/shop/home`)
   - a header with a horizontal `ChoiceChip` row of top-level categories (→ `categoryPath(slug)`, registered in T044 with `CategoryProductsScreen` from T043)
   - `ProductGrid(query: const ProductQuery())`
 
   T041 must pass.
-- [ ] T043 [US1] Write `test/features/catalog/category_products_screen_test.dart` (titled with the category name; uses `ProductQuery(categorySlug: slug)`; empty state "No products in this category yet."), then implement `CategoryProductsScreen({slug, name})` in `lib/features/catalog/presentation/category_products_screen.dart`: an AppBar with the title, and `ProductGrid(query: ProductQuery(categorySlug: slug), empty: "No products in this category yet.")`. The search action is added in T061, once `/search` exists.
-- [ ] T044 [US1] Wire Home and category listings in `lib/app/router.dart`: `/shop/home` → `HomeScreen`, and the top-level route `/categories/:slug` (`?name=`) → `CategoryProductsScreen` (T043), so the Home chips open real listings from US1 on. T041 must pass.
+- [X] T043 [US1] Write `test/features/catalog/category_products_screen_test.dart` (titled with the category name; uses `ProductQuery(categorySlug: slug)`; empty state "No products in this category yet."), then implement `CategoryProductsScreen({slug, name})` in `lib/features/catalog/presentation/category_products_screen.dart`: an AppBar with the title, and `ProductGrid(query: ProductQuery(categorySlug: slug), empty: "No products in this category yet.")`. The search action is added in T061, once `/search` exists.
+- [X] T044 [US1] Wire Home and category listings in `lib/app/router.dart`: `/shop/home` → `HomeScreen`, and the top-level route `/categories/:slug` (`?name=`) → `CategoryProductsScreen` (T043), so the Home chips open real listings from US1 on. T041 must pass. *(Done: also added temporary `PlaceholderTab` stubs for `/search` and `/shops` so Home's search field and Shops action don't hit go_router's error page; T061 and T073 replace them.)*
 - [ ] T045 [US1] Emulator checkpoint: run quickstart C1–C7 with seeded data and `adb reverse tcp:9000 tcp:9000`, and record the results in `specs/002-catalog/checklists/validation.md` (create it from the quickstart table).
 
 **Checkpoint**: US1 works end to end; this is the MVP slice (with US2).

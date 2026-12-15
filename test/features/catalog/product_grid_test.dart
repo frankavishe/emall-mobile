@@ -13,42 +13,7 @@ import 'package:mangimall_mobile/features/catalog/presentation/widgets/product_c
 import 'package:mangimall_mobile/features/catalog/presentation/widgets/product_card_skeleton.dart';
 import 'package:mangimall_mobile/features/catalog/presentation/widgets/product_grid.dart';
 
-ProductSummary product(int id) => ProductSummary(
-      id: id,
-      name: 'Product $id',
-      priceTzs: 1000 * id,
-      inStock: true,
-      shopName: 'Shop',
-    );
-
-Paged<ProductSummary> page(int count, {int? next, Object? moreError}) => Paged(
-      items: List.generate(count, (i) => product(i + 1)),
-      nextPage: next,
-      total: count,
-      moreError: moreError,
-    );
-
-/// A scripted [PagedProducts] that counts calls instead of fetching.
-class FakePaged extends PagedProducts {
-  FakePaged(this.initial);
-
-  final Future<Paged<ProductSummary>> Function() initial;
-  int loadMoreCalls = 0;
-  int retryCalls = 0;
-  int refreshCalls = 0;
-
-  @override
-  Future<Paged<ProductSummary>> build(ProductQuery query) => initial();
-
-  @override
-  Future<void> loadMore() async => loadMoreCalls++;
-
-  @override
-  Future<void> retryMore() async => retryCalls++;
-
-  @override
-  Future<void> refresh() async => refreshCalls++;
-}
+import '../../helpers/catalog_fakes.dart';
 
 void main() {
   late FakePaged fake;

@@ -13,12 +13,22 @@ import 'product_card_skeleton.dart';
 /// An infinitely scrolling product grid for [query] (FR-003, FR-005,
 /// FR-020): skeletons while the first page loads, pull to refresh, the next
 /// page within 600 px of the end, and empty, error and end-of-list states.
-/// An optional [header] sliver content scrolls above the grid.
+/// Optional [topSlivers] (e.g. a `SliverAppBar`) and [header] box content
+/// scroll above the grid.
 class ProductGrid extends ConsumerStatefulWidget {
-  const ProductGrid({super.key, required this.query, this.header, this.empty});
+  const ProductGrid({
+    super.key,
+    required this.query,
+    this.header,
+    this.empty,
+    this.topSlivers = const [],
+  });
 
   final ProductQuery query;
   final Widget? header;
+
+  /// Slivers placed first in the scroll view, before [header].
+  final List<Widget> topSlivers;
 
   /// Shown when the list is empty; defaults to "No products yet."
   final Widget? empty;
@@ -98,6 +108,7 @@ class _ProductGridState extends ConsumerState<ProductGrid> {
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
+          ...widget.topSlivers,
           if (widget.header != null) SliverToBoxAdapter(child: widget.header),
           ...body,
         ],

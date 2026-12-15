@@ -14,6 +14,7 @@ import 'package:mangimall_mobile/features/auth/presentation/auth_controller.dart
 import 'package:mangimall_mobile/features/profile/presentation/account_screen.dart';
 
 import '../helpers/auth_fixtures.dart';
+import '../helpers/catalog_fakes.dart';
 
 class _FixedAuth extends AuthController {
   _FixedAuth(this.initial);
@@ -92,6 +93,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           authControllerProvider.overrideWith(() => _FixedAuth(auth)),
+          ...catalogOverrides(),
           connectivityChangesProvider.overrideWith((_) => const Stream.empty()),
         ],
       );

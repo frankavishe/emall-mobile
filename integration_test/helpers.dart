@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mangimall_mobile/app/app.dart';
+import 'package:mangimall_mobile/features/catalog/presentation/home_screen.dart';
 
 Finder field(String label) => find.widgetWithText(TextFormField, label);
 
@@ -17,9 +18,7 @@ final Finder signInScreen = find.text('Forgot password?');
 final Finder guestAccountPrompt = find.text('Sign in or create an account');
 
 /// The guest Home tab (002): a guest lands here after launch and sign-out.
-/// The title is "Home" while the tab is a placeholder; later phases keep the
-/// "Home" navigation label.
-final Finder guestHome = find.widgetWithText(AppBar, 'Home');
+final Finder guestHome = find.byType(HomeScreen);
 
 /// Pumps until [finder] appears; network calls make pumpAndSettle unsafe.
 Future<void> waitFor(

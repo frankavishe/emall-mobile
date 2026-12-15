@@ -7,8 +7,10 @@ import 'package:mangimall_mobile/core/connectivity/connectivity_provider.dart';
 import 'package:mangimall_mobile/features/auth/domain/auth_state.dart';
 import 'package:mangimall_mobile/features/auth/domain/user_role.dart';
 import 'package:mangimall_mobile/features/auth/presentation/auth_controller.dart';
+import 'package:mangimall_mobile/features/catalog/presentation/home_screen.dart';
 
 import '../helpers/auth_fixtures.dart';
+import '../helpers/catalog_fakes.dart';
 
 class _GuestAuth extends AuthController {
   @override
@@ -23,6 +25,7 @@ void main() {
   Future<void> pumpApp(WidgetTester tester) async {
     container = ProviderContainer(overrides: [
       authControllerProvider.overrideWith(_GuestAuth.new),
+      ...catalogOverrides(),
       connectivityChangesProvider.overrideWith(
         (_) => const Stream<List<ConnectivityResult>>.empty(),
       ),
@@ -76,7 +79,7 @@ void main() {
     signInAs(AuthState.authenticated(userWith([UserRole.customer])));
     await tester.pumpAndSettle();
     expect(location(), '/shop/home');
-    expect(find.widgetWithText(AppBar, 'Home'), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 
   testWidgets('registering from Sign in returns to its from', (tester) async {

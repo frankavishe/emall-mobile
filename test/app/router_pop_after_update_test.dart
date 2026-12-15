@@ -14,6 +14,7 @@ import 'package:mangimall_mobile/features/profile/presentation/edit_profile_scre
 import 'package:mocktail/mocktail.dart';
 
 import '../helpers/auth_fixtures.dart';
+import '../helpers/catalog_fakes.dart';
 
 class SignedInController extends AuthController {
   SignedInController(this.user);
@@ -46,6 +47,7 @@ void main() {
         ),
       ),
       profileRepositoryProvider.overrideWithValue(profile),
+      ...catalogOverrides(),
     ]);
     addTearDown(container.dispose);
     await tester.pumpWidget(UncontrolledProviderScope(

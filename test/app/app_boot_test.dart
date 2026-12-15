@@ -5,9 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mangimall_mobile/app/app.dart';
 import 'package:mangimall_mobile/core/connectivity/connectivity_provider.dart';
 import 'package:mangimall_mobile/features/auth/data/auth_repository.dart';
+import 'package:mangimall_mobile/features/catalog/presentation/home_screen.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../helpers/auth_fixtures.dart';
+import '../helpers/catalog_fakes.dart';
 
 void main() {
   late MockAuthRepository repo;
@@ -23,6 +25,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         authRepositoryProvider.overrideWithValue(repo),
+        ...catalogOverrides(),
         connectivityChangesProvider.overrideWith(
           (ref) => Stream.value([ConnectivityResult.wifi]),
         ),
@@ -30,7 +33,7 @@ void main() {
       child: const App(),
     ));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'Home'), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.text('Account'), findsOneWidget);
     expect(find.textContaining("You're offline"), findsNothing);
 
@@ -47,6 +50,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         authRepositoryProvider.overrideWithValue(repo),
+        ...catalogOverrides(),
         connectivityChangesProvider.overrideWith(
           (ref) => Stream.value([ConnectivityResult.none]),
         ),
