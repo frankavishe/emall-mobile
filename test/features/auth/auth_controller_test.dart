@@ -242,5 +242,45 @@ void main() {
         const AuthState.unauthenticated(reason: UnauthReason.signedOut),
       );
     });
+  
+    group('sign-out hooks (002 FR-015)', () {
+      late List<String> ran;
+
+      setUp(() {
+        ran = [];
+        container.read(signOutHooksProvider)
+          ..add(() async => ran.add('first'))
+          ..add(() async => throw StateError('broken hook'))
+          ..add(() async => ran.add('last'));
+      });
+
+      test('run on signOut, even past a failing hook', () async {
+        await restored();
+        await controller().signOut();
+        expect(ran, ['first', 'last']);
+        expect(
+          current(),
+          const AuthState.unauthenticated(reason: UnauthReason.signedOut),
+        );
+      });
+
+      test('run when the session ends', () async {
+        await restored();
+        await controller().sessionEnded();
+        expect(ran, ['first', 'last']);
+        expect(
+          current(),
+          const AuthState.unauthenticated(reason: UnauthReason.sessionEnded),
+        );
+      });
+
+      test('do not run when sessionEnded is ignored while signed out',
+          () async {
+        when(() => repo.restoreSession()).thenAnswer((_) async => null);
+        await restored();
+        await controller().sessionEnded();
+        expect(ran, isEmpty);
+      });
+    });
   });
 }

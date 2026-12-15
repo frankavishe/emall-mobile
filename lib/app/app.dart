@@ -5,6 +5,7 @@ import '../core/network/api_exception.dart';
 import '../core/widgets/offline_banner.dart';
 import '../features/auth/domain/auth_state.dart';
 import '../features/auth/presentation/auth_controller.dart';
+import '../features/catalog/data/recent_searches_store.dart';
 import 'router.dart';
 import 'theme.dart';
 
@@ -22,6 +23,8 @@ class _AppState extends ConsumerState<App> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _onResume);
+    // Registers the recent-searches sign-out hook (002 FR-015).
+    ref.read(recentSearchesStoreProvider);
   }
 
   @override

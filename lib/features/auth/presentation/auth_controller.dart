@@ -10,6 +10,14 @@ import 'app_mode_provider.dart';
 
 part 'auth_controller.g.dart';
 
+/// Device clean-up to run when the user signs out or the session ends, such
+/// as clearing recent searches (002 FR-015). Other features add to the list
+/// so auth needn't know about them.
+typedef SignOutHook = Future<void> Function();
+
+@Riverpod(keepAlive: true)
+List<SignOutHook> signOutHooks(Ref ref) => [];
+
 /// Single source of truth for the session (research R11). The transitions
 /// follow data-model.md "AuthState".
 @Riverpod(keepAlive: true)
@@ -168,6 +176,7 @@ class AuthController extends _$AuthController {
       return;
     }
     await _repo.clearSession();
+    await _runSignOutHooks();
     state = const AsyncData(
       AuthState.unauthenticated(reason: UnauthReason.sessionEnded),
     );
@@ -177,9 +186,21 @@ class AuthController extends _$AuthController {
   /// even when offline (US2-5/6).
   Future<void> signOut() async {
     await _repo.logout();
+    await _runSignOutHooks();
     state = const AsyncData(
       AuthState.unauthenticated(reason: UnauthReason.signedOut),
     );
+  }
+
+  /// Runs every [SignOutHook]; a failing hook never blocks signing out.
+  Future<void> _runSignOutHooks() async {
+    for (final hook in List.of(ref.read(signOutHooksProvider))) {
+      try {
+        await hook();
+      } catch (_) {
+        // Best effort: the session is already gone.
+      }
+    }
   }
 
   /// "Back to sign in" from the admin-blocked screen.

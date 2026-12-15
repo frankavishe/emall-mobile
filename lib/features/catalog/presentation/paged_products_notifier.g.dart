@@ -59,7 +59,7 @@ final class PagedProductsProvider
   }
 }
 
-String _$pagedProductsHash() => r'54c6f3079b3ccfe0f083a7156cf88f90d10174a5';
+String _$pagedProductsHash() => r'ad2ea8a7ea8dc02238a1003962677ba6c36157f4';
 
 /// One paged product listing per [ProductQuery] (research R3,
 /// data-model.md "Paged`<T>`"). Equal queries share state, so a late reply

@@ -8,8 +8,8 @@ Setup: dev backend on `0.0.0.0:8000`, MinIO reached through `adb reverse tcp:900
 
 | Gate | Result | Date | Notes |
 |---|---|---|---|
-| `flutter analyze` | Pass | 2026-12-15 | No issues found (after US2) |
-| `flutter test` | Pass | 2026-12-15 | 451 tests, including `home_screen_test`, `category_products_screen_test` and `product_screen_test` (21) |
+| `flutter analyze` | Pass | 2026-12-15 | No issues found (after US3) |
+| `flutter test` | Pass | 2026-12-15 | 483 tests, including `product_screen_test`, `search_controller_test`, `search_screen_test` and `recent_searches_store_test` |
 
 ## Scenarios
 
@@ -26,10 +26,10 @@ Setup: dev backend on `0.0.0.0:8000`, MinIO reached through `adb reverse tcp:900
 | C9 | Product with no images and no reviews | Pending | | US2, emulator. Widget-tested: placeholder, "No reviews yet" |
 | C10 | Unpublished product: "no longer available" | Pending | | US2, emulator + web. Widget-tested: `CatalogNotFound` → Back to Home |
 | C11 | Related row; Add to cart "coming soon" | Pending | | US2, emulator. Widget-tested: related row hidden on empty/error; Add to cart SnackBar and out-of-stock disabled |
-| C12 | Search debounce: ≤ 2 requests for "cable" | Pending | | US3 |
-| C13 | No-match search state | Pending | | US3 |
-| C14 | Category and price filters; min > max rejected | Pending | | US3 |
-| C15 | Recent searches persist, remove, clear, sign-out | Pending | | US3 |
+| C12 | Search debounce: ≤ 2 requests for "cable" | Pending | | US3, emulator + backend log. Unit-tested: 5 keystrokes 100 ms apart → 1 request; superseded request cancelled |
+| C13 | No-match search state | Pending | | US3, emulator. Widget-tested: `No products match "<kw>"` + hint |
+| C14 | Category and price filters; min > max rejected | Pending | | US3, emulator. Widget-tested: chips, Clear all, min > max and negative rejected |
+| C15 | Recent searches persist, remove, clear, sign-out | Pending | | US3, emulator. Unit-tested: store rules, restart, sign-out/session-end hooks |
 | C16 | Categories tab tree and listings | Pending | | US4 |
 | C17 | Shops list, search, branded and unbranded headers | Pending | | US5 |
 | C18 | Unapproved or services-only shop | Pending | | US5 |

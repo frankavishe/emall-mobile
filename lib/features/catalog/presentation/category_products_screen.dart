@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/router.dart';
 
 import '../domain/product_query.dart';
 import 'widgets/product_grid.dart';
@@ -17,7 +20,16 @@ class CategoryProductsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(name ?? slug)),
+      appBar: AppBar(
+        title: Text(name ?? slug),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.search),
+            tooltip: 'Search in this category',
+            onPressed: () => context.push(Routes.searchInCategory(slug)),
+          ),
+        ],
+      ),
       body: ProductGrid(
         query: ProductQuery(categorySlug: slug),
         empty: const GridMessage(text: emptyText),

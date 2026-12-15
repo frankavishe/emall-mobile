@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../data/catalog_repository.dart';
@@ -17,9 +18,14 @@ class PagedProducts extends _$PagedProducts {
 
   bool _loadingMore = false;
 
+  /// The first page's request is cancelled when this listing is dropped,
+  /// e.g. when a newer search keyword replaces it (FR-012).
   @override
-  Future<Paged<ProductSummary>> build(ProductQuery query) =>
-      _repo.products(query);
+  Future<Paged<ProductSummary>> build(ProductQuery query) {
+    final cancel = CancelToken();
+    ref.onDispose(cancel.cancel);
+    return _repo.products(query, cancelToken: cancel);
+  }
 
   /// Appends the next page. Single-flight: ignored while a load is running
   /// or at the end of the list. Items already shown (by id) are dropped.

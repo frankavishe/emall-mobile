@@ -256,15 +256,15 @@
 **Independent Test**: search "cable", apply a category and a price range, clear the filters, and restart the app to see the recent searches; sign out to clear them (C12–C15).
 
 ### Tests for User Story 3
-- [ ] T053 [P] [US3] Write `test/features/catalog/recent_searches_store_test.dart` using `SharedPreferences.setMockInitialValues`. The rules: "trim, and ignore empty keywords; remove an existing case-insensitive match, then insert at index 0; keep at most 10; `remove(keyword)` removes one, and `clear()` removes all". The key is `catalog.recent_searches`.
-- [ ] T054 [P] [US3] Write `test/features/catalog/search_controller_test.dart` with `fakeAsync` and a mock repository:
+- [X] T053 [P] [US3] Write `test/features/catalog/recent_searches_store_test.dart` using `SharedPreferences.setMockInitialValues`. The rules: "trim, and ignore empty keywords; remove an existing case-insensitive match, then insert at index 0; keep at most 10; `remove(keyword)` removes one, and `clear()` removes all". The key is `catalog.recent_searches`.
+- [X] T054 [P] [US3] Write `test/features/catalog/search_controller_test.dart` with `fakeAsync` and a mock repository:
   - typing "c", "ca", "cab", "cabl", "cable" at 100 ms intervals sends **one** query, after 400 ms
   - a new keyword cancels the previous `CancelToken`
   - a late response for an old keyword never replaces the current results
   - setting the filters re-queries immediately (no debounce)
   - `clearFilters()` keeps the keyword
   - a keyword is saved to recent searches only when its results arrive or on submit
-- [ ] T055 [P] [US3] Write `test/features/catalog/search_screen_test.dart`:
+- [X] T055 [P] [US3] Write `test/features/catalog/search_screen_test.dart`:
   - with an empty box, the recent list shows (newest first, each with a remove button labelled "Remove <kw>", and "Clear")
   - with no results: `No products match "<kw>"` plus the hint "Check the spelling or clear filters"
   - the filter sheet shows the category tree and min/max fields; min > max shows "Minimum price can't be more than the maximum" and Apply stays disabled
@@ -273,26 +273,26 @@
   - opened with `?category=phones`, the screen starts with that chip
 
 ### Implementation for User Story 3
-- [ ] T056 [US3] Implement `RecentSearchesStore` in `lib/features/catalog/data/recent_searches_store.dart` (a provider over `SharedPreferences`) with `list()`, `add(kw)`, `remove(kw)` and `clear()`. T053 must pass.
-- [ ] T057 [US3] Add sign-out hooks:
+- [X] T056 [US3] Implement `RecentSearchesStore` in `lib/features/catalog/data/recent_searches_store.dart` (a provider over `SharedPreferences`) with `list()`, `add(kw)`, `remove(kw)` and `clear()`. T053 must pass.
+- [X] T057 [US3] Add sign-out hooks:
   - a `List<Future<void> Function()> signOutHooks` provider in `lib/features/auth/presentation/auth_controller.dart`
   - `signOut()` and `sessionEnded()` await them (errors ignored)
   - register `RecentSearchesStore.clear` in `lib/features/catalog/data/recent_searches_store.dart`
 
-  Extend `test/features/auth/auth_controller_test.dart` to check the hooks run on both paths (FR-015).
-- [ ] T058 [US3] Implement the codegen `SearchController` in `lib/features/catalog/presentation/search_controller.dart`. Its state is `{text, query: ProductQuery?}`, with a 400 ms debounce `Timer`, cancellation of the superseded request through a `CancelToken` passed via the repository, filter setters and `clearFilters()`. Results come from `pagedProductsProvider(query)`. T054 must pass.
-- [ ] T059 [P] [US3] Implement `FilterSheet` in `lib/features/catalog/presentation/filter_sheet.dart`, a modal bottom sheet with:
+  Extend `test/features/auth/auth_controller_test.dart` to check the hooks run on both paths (FR-015). *(Done: `recentSearchesStoreProvider` registers its hook when built; `App.initState` reads it so it is registered from launch.)*
+- [X] T058 [US3] Implement the codegen `SearchController` in `lib/features/catalog/presentation/search_controller.dart`. Its state is `{text, query: ProductQuery?}`, with a 400 ms debounce `Timer`, cancellation of the superseded request through a `CancelToken` passed via the repository, filter setters and `clearFilters()`. Results come from `pagedProductsProvider(query)`. T054 must pass. *(Done as `ProductSearch` (`productSearchProvider(initialCategory)`), since Flutter already exports a `SearchController`. Cancellation lives in `PagedProducts.build`: each query's autoDispose entry owns a `CancelToken` that is cancelled when the search moves on. Added `fake_async` as a dev dependency.)*
+- [X] T059 [P] [US3] Implement `FilterSheet` in `lib/features/catalog/presentation/filter_sheet.dart`, a modal bottom sheet with:
   - a category picker (an "All categories" radio plus an expandable tree from `categoriesProvider`)
   - min and max `TextField`s (digits only, prefixed `TZS`)
   - validation from `ProductQuery.validate` with the messages in T055
   - "Reset" and "Apply"
-- [ ] T060 [US3] Implement `SearchScreen({String? initialCategory})` in `lib/features/catalog/presentation/search_screen.dart`:
+- [X] T060 [US3] Implement `SearchScreen({String? initialCategory})` in `lib/features/catalog/presentation/search_screen.dart`:
   - an autofocused `TextField` in the AppBar with clear (tooltip "Clear search") and a filter `IconButton` (tooltip "Filters", with a badge when filtered)
   - with an empty box, the recent searches list
   - otherwise the active-filter chips + "Clear all" and a `ProductGrid(query)` with the no-match empty state
 
   T055 must pass.
-- [ ] T061 [US3] Add the route `/search` (`?category=`) → `SearchScreen` in `lib/app/router.dart`, point Home's search field at it, and add a search `IconButton` (tooltip "Search in this category") to `CategoryProductsScreen` that pushes `/search?category=<slug>`. Extend `category_products_screen_test.dart` for it.
+- [X] T061 [US3] Add the route `/search` (`?category=`) → `SearchScreen` in `lib/app/router.dart`, point Home's search field at it, and add a search `IconButton` (tooltip "Search in this category") to `CategoryProductsScreen` that pushes `/search?category=<slug>`. Extend `category_products_screen_test.dart` for it.
 - [ ] T062 [US3] Emulator checkpoint: quickstart C12–C15. For C12, count the `GET /api/catalog/products?q=` lines in the backend log. Record the results.
 
 **Checkpoint**: US3 works independently on top of Phase 2 and US1's Home.

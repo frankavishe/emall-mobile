@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mangimall_mobile/core/network/api_exception.dart';
@@ -161,5 +162,27 @@ void main() {
       throwsA(_err),
     );
     expect(container.read(pagedProductsProvider(query)).error, _err);
+  });
+
+  test('dropping the listing cancels its first-page request (FR-012)',
+      () async {
+    CancelToken? token;
+    when(
+      () => repo.products(
+        query,
+        page: 1,
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer((inv) {
+      token = inv.namedArguments[#cancelToken] as CancelToken?;
+      return Completer<Paged<ProductSummary>>().future;
+    });
+    final sub = container.listen(pagedProductsProvider(query), (_, _) {});
+    await pumpEventQueue();
+    expect(token, isNotNull);
+    expect(token!.isCancelled, isFalse);
+    sub.close();
+    await pumpEventQueue();
+    expect(token!.isCancelled, isTrue);
   });
 }

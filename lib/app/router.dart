@@ -20,6 +20,7 @@ import '../features/catalog/presentation/category_products_screen.dart';
 import '../features/catalog/presentation/home_screen.dart';
 import '../features/catalog/presentation/image_viewer.dart';
 import '../features/catalog/presentation/product_screen.dart';
+import '../features/catalog/presentation/search_screen.dart';
 import '../features/profile/presentation/account_screen.dart';
 import '../features/profile/presentation/edit_profile_screen.dart';
 import '../features/vendor_status/presentation/vendor_home_screen.dart';
@@ -54,6 +55,8 @@ abstract final class Routes {
 
   // Catalog (002 contracts/navigation.md): top-level, pushed above the shell.
   static const search = '/search';
+  static String searchInCategory(String slug) =>
+      Uri(path: search, queryParameters: {'category': slug}).toString();
   static const shops = '/shops';
   static String productPath(int id) => '/products/$id';
   static String productImagesPath(int id, {int index = 0}) =>
@@ -308,16 +311,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           index: int.tryParse(state.uri.queryParameters['i'] ?? '') ?? 0,
         ),
       ),
-      // Stubs so Home's search and Shops entries don't dead-end before
-      // US3 (T061) and US5 (T073) replace them.
       GoRoute(
         path: Routes.search,
-        builder: (context, state) => const PlaceholderTab(
-          title: 'Search',
-          message: 'Search arrives in a later update',
-          icon: Icons.search,
+        builder: (context, state) => SearchScreen(
+          initialCategory: state.uri.queryParameters['category'],
         ),
       ),
+      // Stub so Home's Shops action doesn't dead-end before US5 (T073).
       GoRoute(
         path: Routes.shops,
         builder: (context, state) => const PlaceholderTab(
