@@ -55,11 +55,15 @@ class ProductScreen extends ConsumerWidget {
         body = const ProductPageSkeleton();
       }
     }
+    // Its own messenger, so a SnackBar shown here stays with this page
+    // instead of following the user onto the image viewer.
     return RootBackScope(
-      child: Scaffold(
-        appBar: AppBar(leading: const RootBackButton()),
-        body: body,
-        bottomNavigationBar: bottom,
+      child: ScaffoldMessenger(
+        child: Scaffold(
+          appBar: AppBar(leading: const RootBackButton()),
+          body: body,
+          bottomNavigationBar: bottom,
+        ),
       ),
     );
   }

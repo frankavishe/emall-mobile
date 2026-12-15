@@ -175,14 +175,28 @@ void main() {
   });
 
   group('recent searches', () {
-    test('a keyword is saved when its results arrive', () {
+    test('a keyword is saved once its results have stayed for a moment', () {
       run((async) {
         search().setText('cable');
         async.elapse(ProductSearch.debounce);
-        async.flushMicrotasks();
-        expect(recentNow(async), isEmpty);
         replies[const ProductQuery(q: 'cable')]!.complete(page(1));
         async.flushMicrotasks();
+        expect(recentNow(async), isEmpty);
+        async.elapse(ProductSearch.settle);
+        expect(recentNow(async), ['cable']);
+      });
+    });
+
+    test('a pause mid-word does not save the partial keyword', () {
+      run((async) {
+        search().setText('ca');
+        async.elapse(ProductSearch.debounce);
+        replies[const ProductQuery(q: 'ca')]!.complete(page(3));
+        async.elapse(const Duration(seconds: 1));
+        search().setText('cable');
+        async.elapse(ProductSearch.debounce);
+        replies[const ProductQuery(q: 'cable')]!.complete(page(1));
+        async.elapse(ProductSearch.settle);
         expect(recentNow(async), ['cable']);
       });
     });
@@ -195,8 +209,20 @@ void main() {
         async.elapse(ProductSearch.debounce);
         replies[const ProductQuery(q: 'cable')]!.complete(page(1));
         replies[const ProductQuery(q: 'cab')]!.complete(page(1));
-        async.flushMicrotasks();
+        async.elapse(ProductSearch.settle);
         expect(recentNow(async), ['cable']);
+      });
+    });
+
+    test('clearing the box before the moment passes does not save', () {
+      run((async) {
+        search().setText('cable');
+        async.elapse(ProductSearch.debounce);
+        replies[const ProductQuery(q: 'cable')]!.complete(page(1));
+        async.elapse(const Duration(seconds: 1));
+        search().setText('');
+        async.elapse(ProductSearch.settle);
+        expect(recentNow(async), isEmpty);
       });
     });
 
@@ -207,7 +233,7 @@ void main() {
         replies[const ProductQuery(q: 'cable')]!.completeError(
           DioException(requestOptions: RequestOptions()),
         );
-        async.flushMicrotasks();
+        async.elapse(ProductSearch.settle);
         expect(recentNow(async), isEmpty);
       });
     });

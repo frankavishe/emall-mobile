@@ -19,6 +19,14 @@ class VerifyBannerDismissed extends _$VerifyBannerDismissed {
   void dismiss() => state = true;
 }
 
+/// Whether the verify banner shows: signed in, email not verified, and not
+/// hidden for this launch.
+bool verifyBannerVisible(WidgetRef ref) {
+  final auth = ref.watch(authControllerProvider).value;
+  final dismissed = ref.watch(verifyBannerDismissedProvider);
+  return !dismissed && auth is AuthAuthenticated && !auth.user.isEmailVerified;
+}
+
 /// "Verify your email" reminder shown at the top of every authenticated
 /// shell while `!user.isEmailVerified` (T055, contracts/navigation.md).
 class VerifyEmailBanner extends ConsumerWidget {
@@ -28,13 +36,7 @@ class VerifyEmailBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final auth = ref.watch(authControllerProvider).value;
-    final dismissed = ref.watch(verifyBannerDismissedProvider);
-    if (dismissed ||
-        auth is! AuthAuthenticated ||
-        auth.user.isEmailVerified) {
-      return const SizedBox.shrink();
-    }
+    if (!verifyBannerVisible(ref)) return const SizedBox.shrink();
 
     final scheme = Theme.of(context).colorScheme;
     return Semantics(

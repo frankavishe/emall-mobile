@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/widgets/verify_email_banner.dart';
@@ -8,7 +9,10 @@ typedef ShellTab = ({IconData icon, IconData selectedIcon, String label});
 
 /// The scaffold every role shell uses. Shell-wide banners (e.g. the
 /// unverified-email banner, US3) are mounted here only.
-class ShellScaffold extends StatelessWidget {
+///
+/// The status-bar inset is applied once: by the banner when it shows (the
+/// tab below then gets no top padding), otherwise by the tab's own app bar.
+class ShellScaffold extends ConsumerWidget {
   const ShellScaffold({
     super.key,
     required this.body,
@@ -19,12 +23,21 @@ class ShellScaffold extends StatelessWidget {
   final Widget navigationBar;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final banner = verifyBannerVisible(ref);
     return Scaffold(
       body: Column(
         children: [
-          const SafeArea(bottom: false, child: VerifyEmailBanner()),
-          Expanded(child: body),
+          if (banner) const SafeArea(bottom: false, child: VerifyEmailBanner()),
+          Expanded(
+            child: banner
+                ? MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    child: body,
+                  )
+                : body,
+          ),
         ],
       ),
       bottomNavigationBar: navigationBar,

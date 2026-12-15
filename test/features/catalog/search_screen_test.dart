@@ -146,6 +146,18 @@ void main() {
       expect(field('Maximum'), findsOneWidget);
     });
 
+    testWidgets('the keyboard stays closed after the sheet closes',
+        (tester) async {
+      await pump(tester);
+      await type(tester, 'cable');
+      final box = tester.widget<EditableText>(find.byType(EditableText).first);
+      expect(box.focusNode.hasFocus, isTrue);
+      await open(tester);
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+      expect(box.focusNode.hasFocus, isFalse);
+    });
+
     testWidgets('min above max is explained and cannot be applied',
         (tester) async {
       await pump(tester);

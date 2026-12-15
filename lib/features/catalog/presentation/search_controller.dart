@@ -42,7 +42,12 @@ abstract class SearchState with _$SearchState {
 class ProductSearch extends _$ProductSearch {
   static const debounce = Duration(milliseconds: 400);
 
+  /// How long results must stay on screen before their keyword is
+  /// remembered, so a pause mid-word ("ca" on the way to "cable") isn't.
+  static const settle = Duration(seconds: 2);
+
   Timer? _timer;
+  Timer? _settle;
   ProviderSubscription<AsyncValue<Paged<ProductSummary>>>? _results;
 
   /// [initialCategory] comes from `/search?category=`: the screen starts on
@@ -51,6 +56,7 @@ class ProductSearch extends _$ProductSearch {
   SearchState build(String? initialCategory) {
     ref.onDispose(() {
       _timer?.cancel();
+      _settle?.cancel();
       _results?.close();
     });
     final slug = initialCategory == null || initialCategory.isEmpty
@@ -127,21 +133,26 @@ class ProductSearch extends _$ProductSearch {
             maxPrice: s.maxPrice,
           );
     if (query == s.query) return;
+    _settle?.cancel();
+    _settle = null;
     _results?.close();
     _results = null;
     state = s.copyWith(query: query);
     if (query != null) _watch(query);
   }
 
-  /// Holds [query]'s listing open and remembers its keyword once results
-  /// arrive (FR-015).
+  /// Holds [query]'s listing open. Once its results arrive and stay on
+  /// screen for [settle], its keyword is remembered (FR-015); moving to
+  /// another query first cancels that.
   void _watch(ProductQuery query) {
-    var saved = false;
+    final keyword = query.q;
+    var started = false;
     _results = ref.listen(pagedProductsProvider(query), (_, next) {
-      if (saved || !next.hasValue || next.isLoading) return;
-      saved = true;
-      final keyword = query.q;
-      if (keyword != null) _remember(keyword);
+      if (keyword == null || started || !next.hasValue || next.isLoading) {
+        return;
+      }
+      started = true;
+      _settle = Timer(settle, () => _remember(keyword));
     }, fireImmediately: true);
   }
 

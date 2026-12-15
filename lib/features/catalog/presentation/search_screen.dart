@@ -50,6 +50,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Future<void> _openFilters(SearchState s) async {
+    // Otherwise focus returns to the search box when the sheet closes and
+    // the keyboard pops up over the results.
+    FocusManager.instance.primaryFocus?.unfocus();
     final result = await showFilterSheet(context, (
       categorySlug: s.categorySlug,
       minPrice: s.minPrice,

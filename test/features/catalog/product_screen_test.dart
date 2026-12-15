@@ -274,6 +274,19 @@ void main() {
     expect(find.text(ProductScreen.comingSoonText), findsOneWidget);
   });
 
+  testWidgets('the coming-soon SnackBar does not follow onto the viewer',
+      (tester) async {
+    serve(productDetail(images: 2));
+    await pump(tester);
+    await tester.tap(find.text('Add to cart'));
+    await tester.pump();
+    expect(find.text(ProductScreen.comingSoonText), findsOneWidget);
+    await tester.tap(find.byType(PageView));
+    await tester.pumpAndSettle();
+    expect(find.byType(ImageViewer), findsOneWidget);
+    expect(find.text(ProductScreen.comingSoonText), findsNothing);
+  });
+
   testWidgets('out of stock disables the button and says so', (tester) async {
     serve(productDetail(inStock: false));
     await pump(tester);
