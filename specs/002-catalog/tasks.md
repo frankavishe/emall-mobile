@@ -215,7 +215,7 @@
 **Independent Test**: open products with 3 images plus reviews and with none, and an unpublished one. Check the related row and the coming-soon Add to cart (C8–C11).
 
 ### Tests for User Story 2
-- [ ] T046 [P] [US2] Write `test/features/catalog/product_screen_test.dart` with overridden providers:
+- [X] T046 [P] [US2] Write `test/features/catalog/product_screen_test.dart` with overridden providers:
   - a skeleton while loading
   - a 3-image carousel with an indicator "1 / 3", and swiping updates it
   - 0 images → the brand placeholder
@@ -227,12 +227,12 @@
   - the shop row shows the logo or initials and the name, and pushes `/shops/<id>`
 
 ### Implementation for User Story 2
-- [ ] T047 [US2] Implement the `productDetailProvider(int id)` and `relatedProductsProvider(int id)` (autoDispose families via `CatalogRepository`) in `lib/features/catalog/presentation/product_providers.dart`.
-- [ ] T048 [P] [US2] Implement the following in `lib/features/catalog/presentation/widgets/`:
+- [X] T047 [US2] Implement the `productDetailProvider(int id)` and `relatedProductsProvider(int id)` (autoDispose families via `CatalogRepository`) in `lib/features/catalog/presentation/product_providers.dart`.
+- [X] T048 [P] [US2] Implement the following in `lib/features/catalog/presentation/widgets/`:
   - `related_row.dart`: a horizontal list of `ProductCard`s with a fixed width of 160, hidden on empty or error
   - `product_page_skeleton.dart`
-- [ ] T049 [P] [US2] Implement `ImageViewer({required List<ProductImage> images, int initialIndex})` in `lib/features/catalog/presentation/image_viewer.dart`: a black full-screen `PageView` of `InteractiveViewer` (`minScale 1`, `maxScale 4`) with a close button (tooltip "Close") and an "n / N" counter (research R6).
-- [ ] T050 [US2] Implement `ProductScreen(id)` in `lib/features/catalog/presentation/product_screen.dart`:
+- [X] T049 [P] [US2] Implement `ImageViewer({required List<ProductImage> images, int initialIndex})` in `lib/features/catalog/presentation/image_viewer.dart`: a black full-screen `PageView` of `InteractiveViewer` (`minScale 1`, `maxScale 4`) with a close button (tooltip "Close") and an "n / N" counter (research R6).
+- [X] T050 [US2] Implement `ProductScreen(id)` in `lib/features/catalog/presentation/product_screen.dart`:
   - a `PageView` carousel of `CatalogImage` with an indicator; tapping opens `/products/:id/images?i=`
   - name, `formatTzs` price, stock text, category name, description
   - a shop `ListTile` → `/shops/<id>`
@@ -242,7 +242,7 @@
   - `CatalogNotFound` → the no-longer-available state (FR-011)
 
   T046 must pass.
-- [ ] T051 [US2] Add the routes `/products/:id` → `ProductScreen` and `/products/:id/images` → `ImageViewer` (top level, outside the shells) in `lib/app/router.dart`. A non-numeric `:id` shows the not-found state directly, without sending a request. When `!context.canPop()`, the AppBar back button and `PopScope` go to `Routes.shopHome` (navigation.md "Back from a root detail page").
+- [X] T051 [US2] Add the routes `/products/:id` → `ProductScreen` and `/products/:id/images` → `ImageViewer` (top level, outside the shells) in `lib/app/router.dart`. A non-numeric `:id` shows the not-found state directly, without sending a request. When `!context.canPop()`, the AppBar back button and `PopScope` go to `Routes.shopHome` (navigation.md "Back from a root detail page"). *(Done: the root-back behaviour lives in `widgets/root_back.dart` for reuse by the shop page in T073; `/products/:id/images` reads `productDetailProvider`, so a deep link to it works too; the carousel is capped at half the screen height.)*
 - [ ] T052 [US2] Emulator checkpoint: quickstart C8–C11. Record them in `checklists/validation.md`.
 
 **Checkpoint**: US1 + US2 = browse and view, the MVP.

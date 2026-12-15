@@ -8,8 +8,8 @@ Setup: dev backend on `0.0.0.0:8000`, MinIO reached through `adb reverse tcp:900
 
 | Gate | Result | Date | Notes |
 |---|---|---|---|
-| `flutter analyze` | Pass | 2026-12-15 | No issues found (after US1) |
-| `flutter test` | Pass | 2026-12-15 | 430 tests, including `home_screen_test` and `category_products_screen_test` |
+| `flutter analyze` | Pass | 2026-12-15 | No issues found (after US2) |
+| `flutter test` | Pass | 2026-12-15 | 451 tests, including `home_screen_test`, `category_products_screen_test` and `product_screen_test` (21) |
 
 ## Scenarios
 
@@ -22,10 +22,10 @@ Setup: dev backend on `0.0.0.0:8000`, MinIO reached through `adb reverse tcp:900
 | C5 | New product, then pull to refresh: it appears first | Pending | | US1, emulator + web |
 | C6 | Airplane mode: offline message, Retry loads after reconnect | Pending | | US1, emulator |
 | C7 | Guest Orders → Sign in → back on Orders | Pending | | US1, emulator |
-| C8 | Product images, zoom, rating, reviews | Pending | | US2 |
-| C9 | Product with no images and no reviews | Pending | | US2 |
-| C10 | Unpublished product: "no longer available" | Pending | | US2 |
-| C11 | Related row; Add to cart "coming soon" | Pending | | US2 |
+| C8 | Product images, zoom, rating, reviews | Pending | | US2, emulator. Widget-tested: carousel "1 / 3" + swipe, viewer, rating, reviews with EAT dates |
+| C9 | Product with no images and no reviews | Pending | | US2, emulator. Widget-tested: placeholder, "No reviews yet" |
+| C10 | Unpublished product: "no longer available" | Pending | | US2, emulator + web. Widget-tested: `CatalogNotFound` → Back to Home |
+| C11 | Related row; Add to cart "coming soon" | Pending | | US2, emulator. Widget-tested: related row hidden on empty/error; Add to cart SnackBar and out-of-stock disabled |
 | C12 | Search debounce: ≤ 2 requests for "cable" | Pending | | US3 |
 | C13 | No-match search state | Pending | | US3 |
 | C14 | Category and price filters; min > max rejected | Pending | | US3 |

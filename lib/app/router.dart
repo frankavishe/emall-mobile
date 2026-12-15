@@ -18,6 +18,8 @@ import '../features/auth/presentation/splash_screen.dart';
 import '../features/auth/presentation/verify_email_screen.dart';
 import '../features/catalog/presentation/category_products_screen.dart';
 import '../features/catalog/presentation/home_screen.dart';
+import '../features/catalog/presentation/image_viewer.dart';
+import '../features/catalog/presentation/product_screen.dart';
 import '../features/profile/presentation/account_screen.dart';
 import '../features/profile/presentation/edit_profile_screen.dart';
 import '../features/vendor_status/presentation/vendor_home_screen.dart';
@@ -292,6 +294,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => CategoryProductsScreen(
           slug: state.pathParameters['slug']!,
           name: state.uri.queryParameters['name'],
+        ),
+      ),
+      GoRoute(
+        path: '/products/:id',
+        builder: (context, state) =>
+            ProductScreen(id: int.tryParse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/products/:id/images',
+        builder: (context, state) => ProductImagesRoute(
+          id: int.tryParse(state.pathParameters['id']!),
+          index: int.tryParse(state.uri.queryParameters['i'] ?? '') ?? 0,
         ),
       ),
       // Stubs so Home's search and Shops entries don't dead-end before
