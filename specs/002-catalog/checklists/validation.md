@@ -15,21 +15,21 @@ Setup: dev backend on `0.0.0.0:8000`, MinIO reached through `adb reverse tcp:900
 
 | # | Scenario | Result | Date | Notes |
 |---|---|---|---|---|
-| C1 | Fresh install lands on Home (chips, grid, "Sign in") | Pending | | US1, emulator |
-| C2 | First load: skeletons, then newest first, `TZS 12,500` prices | Pending | | US1, emulator (EDGE throttle) |
-| C3 | Scroll to the end: no duplicates, end marker | Pending | | US1, emulator, ≥ 25 products |
-| C4 | Out-of-stock and "Only N left" badges | Pending | | US1, emulator |
+| C1 | Fresh install lands on Home (chips, grid, "Sign in") | Pass | 2026-12-15 | Pixel 10 Pro XL emulator, guest: Home with chips, grid, "Sign in". Visual: tall blank gap between status bar and the Home app bar |
+| C2 | First load: skeletons, then newest first, `TZS 12,500` prices | Partial | 2026-12-15 | Skeleton cards seen on a cold start; prices `TZS 10,000` format OK. EDGE throttle not run |
+| C3 | Scroll to the end: no duplicates, end marker | Pass | 2026-12-15 | 27 products: page 1 then page 2 requested once each, end marker shown |
+| C4 | Out-of-stock and "Only N left" badges | Partial | 2026-12-15 | "Only 5 left" shown with the server count. No out-of-stock product in seed data |
 | C5 | New product, then pull to refresh: it appears first | Pending | | US1, emulator + web |
 | C6 | Airplane mode: offline message, Retry loads after reconnect | Pending | | US1, emulator |
 | C7 | Guest Orders → Sign in → back on Orders | Pending | | US1, emulator |
-| C8 | Product images, zoom, rating, reviews | Pending | | US2, emulator. Widget-tested: carousel "1 / 3" + swipe, viewer, rating, reviews with EAT dates |
+| C8 | Product images, zoom, rating, reviews | Partial | 2026-12-15 | 1-image product: page, viewer "1 / 1", Close OK. No 3-image or reviewed product in seed data; pinch not driven via adb. Bug: "Cart is coming soon" SnackBar carries over onto the image viewer |
 | C9 | Product with no images and no reviews | Pending | | US2, emulator. Widget-tested: placeholder, "No reviews yet" |
-| C10 | Unpublished product: "no longer available" | Pending | | US2, emulator + web. Widget-tested: `CatalogNotFound` → Back to Home |
-| C11 | Related row; Add to cart "coming soon" | Pending | | US2, emulator. Widget-tested: related row hidden on empty/error; Add to cart SnackBar and out-of-stock disabled |
-| C12 | Search debounce: ≤ 2 requests for "cable" | Pending | | US3, emulator + backend log. Unit-tested: 5 keystrokes 100 ms apart → 1 request; superseded request cancelled |
-| C13 | No-match search state | Pending | | US3, emulator. Widget-tested: `No products match "<kw>"` + hint |
-| C14 | Category and price filters; min > max rejected | Pending | | US3, emulator. Widget-tested: chips, Clear all, min > max and negative rejected |
-| C15 | Recent searches persist, remove, clear, sign-out | Pending | | US3, emulator. Unit-tested: store rules, restart, sign-out/session-end hooks |
+| C10 | Unpublished product: "no longer available" | Pass | 2026-12-15 | Via link to a missing id (999999): "This product is no longer available" + Back to Home |
+| C11 | Related row; Add to cart "coming soon" | Partial | 2026-12-15 | Add to cart SnackBar OK. No related products or out-of-stock products in seed data |
+| C12 | Search debounce: ≤ 2 requests for "cable" | Pass | 2026-12-15 | "cable" typed per key via adb: 2 requests (`ca`, `cable`), results match |
+| C13 | No-match search state | Pass | 2026-12-15 | `No products match "zzqxw"` + hint |
+| C14 | Category and price filters; min > max rejected | Pass | 2026-12-15 | min > max rejected, Apply disabled; Home & Kitchen + TZS 5,000–20,000 → correct query, chips, Clear all. No sub-categories in seed data. Nit: keyboard reopens after the sheet closes |
+| C15 | Recent searches persist, remove, clear, sign-out | Partial | 2026-12-15 | Newest first, remove and restart persistence OK. Sign-out not run (no customer login). Finding: the partial keyword "ca" was saved because its results arrived during a pause |
 | C16 | Categories tab tree and listings | Pending | | US4 |
 | C17 | Shops list, search, branded and unbranded headers | Pending | | US5 |
 | C18 | Unapproved or services-only shop | Pending | | US5 |
